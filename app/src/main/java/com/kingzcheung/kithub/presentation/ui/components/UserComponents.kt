@@ -1,8 +1,12 @@
 package com.kingzcheung.kithub.presentation.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,14 +26,27 @@ fun UserAvatar(
     size: Int = 40,
     modifier: Modifier = Modifier
 ) {
-    AsyncImage(
-        model = avatarUrl,
-        contentDescription = "User avatar",
+    // 底层占位：加载中 / 加载失败时露出人像图标，避免空圆圈
+    Box(
         modifier = modifier
             .size(size.dp)
-            .clip(CircleShape),
-        contentScale = ContentScale.Crop
-    )
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Person,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size((size * 0.55f).dp)
+        )
+        AsyncImage(
+            model = avatarUrl,
+            contentDescription = "User avatar",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+    }
 }
 
 @Composable
