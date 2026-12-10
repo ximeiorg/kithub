@@ -226,11 +226,31 @@ fun HomeScreen(
                             contentScale = ContentScale.Crop
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = user.login,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        val displayName = user.name?.takeIf { it.isNotBlank() && it != user.login }
+                        if (displayName != null) {
+                            // 两行：昵称为主，用户名为辅；昵称为空或与用户名相同时只显一行
+                            Column {
+                                Text(
+                                    text = displayName,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    text = user.login,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = user.login,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             },
