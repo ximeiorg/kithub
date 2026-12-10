@@ -3,6 +3,7 @@ package com.kingzcheung.kithub.presentation.ui.screens
 import android.content.Intent
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,9 +23,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.ContentType
+import com.kingzcheung.kithub.presentation.ui.components.ImmersiveTopBar
+import com.kingzcheung.kithub.presentation.ui.components.immersiveTopBarContentPadding
 import com.kingzcheung.kithub.presentation.viewmodel.FileViewerViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FileViewerScreen(
     onNavigateBack: () -> Unit = {},
@@ -33,43 +35,18 @@ fun FileViewerScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val strings = LocalStrings.current
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = state.content?.name ?: strings.getUnknown(context),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = {
-                        state.content?.htmlUrl?.let { url ->
-                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, state.content?.name ?: strings.getUnknown(context))
-                                putExtra(Intent.EXTRA_TEXT, url)
-                            }
-                            context.startActivity(Intent.createChooser(shareIntent, strings.getShare(context)))
-                        }
-                    }) {
-                        Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+
+    // 内容是 WebView（内部滚动无法追踪），顶栏保持透明，内容顶部留出栏高
+    val paddingValues = immersiveTopBarContentPadding()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         if (state.loading) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -122,6 +99,37 @@ fun FileViewerScreen(
                 )
             }
         }
+
+        ImmersiveTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = null,
+            materialFraction = 0f,
+            navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                }
+            },
+            title = {
+                Text(
+                    text = state.content?.name ?: strings.getUnknown(context),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            },
+            actions = {
+                IconButton(onClick = {
+                    state.content?.htmlUrl?.let { url ->
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, state.content?.name ?: strings.getUnknown(context))
+                            putExtra(Intent.EXTRA_TEXT, url)
+                        }
+                        context.startActivity(Intent.createChooser(shareIntent, strings.getShare(context)))
+                    }
+                }) {
+                    Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
+                }
+            }
+        )
     }
 }
 

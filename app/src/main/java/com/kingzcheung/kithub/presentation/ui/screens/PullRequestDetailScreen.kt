@@ -1,7 +1,9 @@
 package com.kingzcheung.kithub.presentation.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -22,58 +24,44 @@ import coil.compose.AsyncImage
 import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.PullRequest
 import com.kingzcheung.kithub.domain.model.PullRequestBranch
+import com.kingzcheung.kithub.presentation.ui.components.ImmersiveTopBar
+import com.kingzcheung.kithub.presentation.ui.components.immersiveTopBarContentPadding
+import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kingzcheung.kithub.presentation.ui.components.rememberImmersiveMaterialFraction
 import com.kingzcheung.kithub.presentation.viewmodel.PullRequestDetailViewModel
+import com.kyant.backdrop.backdrops.layerBackdrop
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PullRequestDetailScreen(
     onNavigateToUser: (String) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
     viewModel: PullRequestDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val strings = LocalStrings.current
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    if (state.pullRequest != null) {
-                        Text(
-                            text = "PR #${state.pullRequest!!.number}",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = {}) {
-                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
-                    }
-                },
-                actions = {
-                    if (state.pullRequest != null) {
-                        IconButton(onClick = {}) {
-                            Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
-                        }
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+
+    // 沉浸式顶栏：内容铺到状态栏下，滚动时栏面渐显渐变模糊
+    val listState = rememberLazyListState()
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
+    val materialFraction = rememberImmersiveMaterialFraction(listState)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         if (state.loading) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
             }
         } else if (state.error != null) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -98,28 +86,63 @@ fun PullRequestDetailScreen(
         } else if (state.pullRequest != null) {
             PullRequestDetailContent(
                 pullRequest = state.pullRequest!!,
-                paddingValues = paddingValues,
+                listState = listState,
+                listBackdrop = listBackdrop,
                 onNavigateToUser = onNavigateToUser,
                 strings = strings,
                 context = context
             )
         }
+
+        ImmersiveTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = listBackdrop,
+            materialFraction = materialFraction,
+            navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                }
+            },
+            title = {
+                if (state.pullRequest != null) {
+                    Text(
+                        text = "PR #${state.pullRequest!!.number}",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            },
+            actions = {
+                if (state.pullRequest != null) {
+                    IconButton(onClick = {}) {
+                        Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
+                    }
+                }
+            }
+        )
     }
 }
 
 @Composable
 fun PullRequestDetailContent(
     pullRequest: PullRequest,
-    paddingValues: PaddingValues,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    listBackdrop: com.kyant.backdrop.backdrops.LayerBackdrop,
     onNavigateToUser: (String) -> Unit = {},
     strings: com.kingzcheung.kithub.util.Strings,
     context: android.content.Context
 ) {
+    val barPadding = immersiveTopBarContentPadding()
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(paddingValues),
-        contentPadding = PaddingValues(16.dp)
+            .layerBackdrop(listBackdrop),
+        state = listState,
+        contentPadding = PaddingValues(
+            top = barPadding.calculateTopPadding() + 8.dp,
+            start = 16.dp,
+            end = 16.dp,
+            bottom = 16.dp
+        )
     ) {
         item {
             PullRequestHeader(pullRequest = pullRequest, strings = strings, context = context)

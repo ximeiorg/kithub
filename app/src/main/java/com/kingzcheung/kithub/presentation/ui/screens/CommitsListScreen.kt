@@ -1,8 +1,10 @@
 package com.kingzcheung.kithub.presentation.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -14,49 +16,44 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.presentation.ui.components.CommitCard
+import com.kingzcheung.kithub.presentation.ui.components.ImmersiveTopBar
+import com.kingzcheung.kithub.presentation.ui.components.immersiveTopBarContentPadding
+import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kingzcheung.kithub.presentation.ui.components.rememberImmersiveMaterialFraction
 import com.kingzcheung.kithub.presentation.viewmodel.CommitsListViewModel
+import com.kyant.backdrop.backdrops.layerBackdrop
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommitsListScreen(
     onNavigateToCommit: (String) -> Unit,
+    onNavigateBack: () -> Unit = {},
     viewModel: CommitsListViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val strings = LocalStrings.current
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(strings.getCommits(context)) },
-                navigationIcon = {
-                    IconButton(onClick = {}) {
-                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.refresh() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = strings.getRefresh(context))
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+
+    // 沉浸式顶栏：内容铺到状态栏下，滚动时栏面渐显渐变模糊
+    val listState = rememberLazyListState()
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
+    val materialFraction = rememberImmersiveMaterialFraction(listState)
+    val barPadding = immersiveTopBarContentPadding()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         if (state.loading && state.commits.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
             }
         } else if (state.commits.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -69,8 +66,14 @@ fun CommitsListScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(12.dp),
+                    .layerBackdrop(listBackdrop),
+                state = listState,
+                contentPadding = PaddingValues(
+                    top = barPadding.calculateTopPadding() + 4.dp,
+                    start = 12.dp,
+                    end = 12.dp,
+                    bottom = 12.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(state.commits, key = { it.sha }) { commit ->
@@ -79,7 +82,7 @@ fun CommitsListScreen(
                         onClick = { onNavigateToCommit(commit.sha) }
                     )
                 }
-                
+
                 if (state.hasMore) {
                     item {
                         Box(
@@ -100,5 +103,22 @@ fun CommitsListScreen(
                 }
             }
         }
+
+        ImmersiveTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = listBackdrop,
+            materialFraction = materialFraction,
+            navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                }
+            },
+            title = { Text(strings.getCommits(context)) },
+            actions = {
+                IconButton(onClick = { viewModel.refresh() }) {
+                    Icon(Icons.Default.Refresh, contentDescription = strings.getRefresh(context))
+                }
+            }
+        )
     }
 }

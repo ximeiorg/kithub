@@ -3,10 +3,12 @@ package com.kingzcheung.kithub.presentation.ui.screens
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -23,12 +25,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.Release
 import com.kingzcheung.kithub.domain.model.ReleaseAsset
+import com.kingzcheung.kithub.presentation.ui.components.ImmersiveTopBar
 import com.kingzcheung.kithub.presentation.ui.components.UserAvatar
 import com.kingzcheung.kithub.presentation.ui.components.formatRelativeTime
 import com.kingzcheung.kithub.presentation.ui.components.formatFileSize
+import com.kingzcheung.kithub.presentation.ui.components.immersiveTopBarContentPadding
+import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kingzcheung.kithub.presentation.ui.components.rememberImmersiveMaterialFraction
 import com.kingzcheung.kithub.presentation.viewmodel.ReleasesListViewModel
+import com.kyant.backdrop.backdrops.layerBackdrop
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReleasesListScreen(
     onNavigateBack: () -> Unit = {},
@@ -37,38 +43,28 @@ fun ReleasesListScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val strings = LocalStrings.current
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(strings.getReleases(context)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.refresh() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = strings.getRefresh(context))
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+
+    // 沉浸式顶栏：内容铺到状态栏下，滚动时栏面渐显渐变模糊
+    val listState = rememberLazyListState()
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
+    val materialFraction = rememberImmersiveMaterialFraction(listState)
+    val barPadding = immersiveTopBarContentPadding()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         if (state.loading && state.releases.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
             }
         } else if (state.releases.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -90,8 +86,14 @@ fun ReleasesListScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(16.dp),
+                    .layerBackdrop(listBackdrop),
+                state = listState,
+                contentPadding = PaddingValues(
+                    top = barPadding.calculateTopPadding() + 8.dp,
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = 16.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(
@@ -121,6 +123,23 @@ fun ReleasesListScreen(
                 }
             }
         }
+
+        ImmersiveTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = listBackdrop,
+            materialFraction = materialFraction,
+            navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                }
+            },
+            title = { Text(strings.getReleases(context)) },
+            actions = {
+                IconButton(onClick = { viewModel.refresh() }) {
+                    Icon(Icons.Default.Refresh, contentDescription = strings.getRefresh(context))
+                }
+            }
+        )
     }
 }
 

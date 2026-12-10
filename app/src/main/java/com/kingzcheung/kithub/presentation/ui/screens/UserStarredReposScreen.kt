@@ -1,8 +1,10 @@
 package com.kingzcheung.kithub.presentation.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.*
@@ -18,8 +20,8 @@ import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.Repository
 import com.kingzcheung.kithub.presentation.ui.components.*
 import com.kingzcheung.kithub.presentation.viewmodel.UserStarredReposViewModel
+import com.kyant.backdrop.backdrops.layerBackdrop
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserStarredReposScreen(
     onNavigateBack: () -> Unit,
@@ -30,61 +32,21 @@ fun UserStarredReposScreen(
     val context = LocalContext.current
     val strings = LocalStrings.current
     var showSortMenu by remember { mutableStateOf(false) }
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(strings.getStarredTab(context)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { showSortMenu = true }) {
-                        Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = strings.getSort(context))
-                    }
-                    DropdownMenu(
-                        expanded = showSortMenu,
-                        onDismissRequest = { showSortMenu = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(strings.getRecentlyStarred(context)) },
-                            onClick = {
-                                viewModel.setSortBy("created")
-                                showSortMenu = false
-                            },
-                            leadingIcon = {
-                                if (state.sortBy == "created") {
-                                    Icon(Icons.Default.Check, contentDescription = null)
-                                }
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(strings.getRecentlyUpdated(context)) },
-                            onClick = {
-                                viewModel.setSortBy("updated")
-                                showSortMenu = false
-                            },
-                            leadingIcon = {
-                                if (state.sortBy == "updated") {
-                                    Icon(Icons.Default.Check, contentDescription = null)
-                                }
-                            }
-                        )
-                    }
-                    IconButton(onClick = { viewModel.refresh() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = strings.getRefresh(context))
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+
+    // 沉浸式顶栏：内容铺到状态栏下，滚动时栏面渐显渐变模糊
+    val listState = rememberLazyListState()
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
+    val materialFraction = rememberImmersiveMaterialFraction(listState)
+    val barPadding = immersiveTopBarContentPadding()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         if (state.loading && state.repos.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -92,14 +54,11 @@ fun UserStarredReposScreen(
         } else if (state.error != null) {
             ErrorState(
                 message = state.error ?: strings.getUnknown(context),
-                onRetry = { viewModel.refresh() },
-                modifier = Modifier.padding(paddingValues)
+                onRetry = { viewModel.refresh() }
             )
         } else if (state.repos.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -121,8 +80,14 @@ fun UserStarredReposScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(16.dp),
+                    .layerBackdrop(listBackdrop),
+                state = listState,
+                contentPadding = PaddingValues(
+                    top = barPadding.calculateTopPadding() + 8.dp,
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = 16.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {
@@ -164,5 +129,54 @@ fun UserStarredReposScreen(
                 }
             }
         }
+
+        ImmersiveTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = listBackdrop,
+            materialFraction = materialFraction,
+            navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                }
+            },
+            title = { Text(strings.getStarredTab(context)) },
+            actions = {
+                IconButton(onClick = { showSortMenu = true }) {
+                    Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = strings.getSort(context))
+                }
+                DropdownMenu(
+                    expanded = showSortMenu,
+                    onDismissRequest = { showSortMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(strings.getRecentlyStarred(context)) },
+                        onClick = {
+                            viewModel.setSortBy("created")
+                            showSortMenu = false
+                        },
+                        leadingIcon = {
+                            if (state.sortBy == "created") {
+                                Icon(Icons.Default.Check, contentDescription = null)
+                            }
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(strings.getRecentlyUpdated(context)) },
+                        onClick = {
+                            viewModel.setSortBy("updated")
+                            showSortMenu = false
+                        },
+                        leadingIcon = {
+                            if (state.sortBy == "updated") {
+                                Icon(Icons.Default.Check, contentDescription = null)
+                            }
+                        }
+                    )
+                }
+                IconButton(onClick = { viewModel.refresh() }) {
+                    Icon(Icons.Default.Refresh, contentDescription = strings.getRefresh(context))
+                }
+            }
+        )
     }
 }

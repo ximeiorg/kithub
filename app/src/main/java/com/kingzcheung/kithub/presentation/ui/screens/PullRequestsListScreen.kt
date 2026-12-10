@@ -1,8 +1,10 @@
 package com.kingzcheung.kithub.presentation.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -15,45 +17,47 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.PullRequest
 import com.kingzcheung.kithub.domain.model.PullRequestBranch
+import com.kingzcheung.kithub.presentation.ui.components.ImmersiveTopBar
 import com.kingzcheung.kithub.presentation.ui.components.formatRelativeTime
+import com.kingzcheung.kithub.presentation.ui.components.immersiveTopBarContentPadding
+import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kingzcheung.kithub.presentation.ui.components.rememberImmersiveMaterialFraction
 import com.kingzcheung.kithub.presentation.viewmodel.PullRequestsListViewModel
+import com.kyant.backdrop.backdrops.layerBackdrop
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PullRequestsListScreen(
     onNavigateToPullRequest: (String, String, Int) -> Unit,
+    onNavigateBack: () -> Unit = {},
     viewModel: PullRequestsListViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val strings = LocalStrings.current
     var showFilterDialog by remember { mutableStateOf(false) }
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(strings.getPulls(context)) },
-                actions = {
-                    IconButton(onClick = { showFilterDialog = true }) {
-                        Icon(Icons.Default.FilterList, contentDescription = strings.getFilter(context))
-                    }
-                    IconButton(onClick = { viewModel.refresh() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = strings.getRefresh(context))
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+
+    // 沉浸式顶栏：内容铺到状态栏下，滚动时栏面渐显渐变模糊
+    val listState = rememberLazyListState()
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
+    val materialFraction = rememberImmersiveMaterialFraction(listState)
+    val barPadding = immersiveTopBarContentPadding()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .layerBackdrop(listBackdrop)
         ) {
             PrFilterChipsRow(
                 stateFilter = state.stateFilter,
                 onStateFilterChange = { viewModel.setStateFilter(it) },
                 strings = strings,
-                context = context
+                context = context,
+                modifier = Modifier.padding(top = barPadding.calculateTopPadding())
             )
             
             if (state.loading && state.pullRequests.isEmpty()) {
@@ -86,6 +90,7 @@ fun PullRequestsListScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
+                    state = listState,
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -140,6 +145,26 @@ fun PullRequestsListScreen(
                 context = context
             )
         }
+
+        ImmersiveTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = listBackdrop,
+            materialFraction = materialFraction,
+            navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                }
+            },
+            title = { Text(strings.getPulls(context)) },
+            actions = {
+                IconButton(onClick = { showFilterDialog = true }) {
+                    Icon(Icons.Default.FilterList, contentDescription = strings.getFilter(context))
+                }
+                IconButton(onClick = { viewModel.refresh() }) {
+                    Icon(Icons.Default.Refresh, contentDescription = strings.getRefresh(context))
+                }
+            }
+        )
     }
 }
 
@@ -148,10 +173,11 @@ fun PrFilterChipsRow(
     stateFilter: String,
     onStateFilterChange: (String) -> Unit,
     strings: com.kingzcheung.kithub.util.Strings,
-    context: android.content.Context
+    context: android.content.Context,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)

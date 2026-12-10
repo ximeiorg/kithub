@@ -209,7 +209,8 @@ fun KithubApp() {
                             username = username,
                             onNavigateToRepository = { owner, repo ->
                                 navController.navigate("repo/$owner/$repo")
-                            }
+                            },
+                            onNavigateBack = { navController.navigateUp() }
                         )
                     }
                     
@@ -251,7 +252,8 @@ fun KithubApp() {
                         IssuesListScreen(
                             onNavigateToIssue = { _, _, number ->
                                 navController.navigate("issue/$owner/$repo/$number")
-                            }
+                            },
+                            onNavigateBack = { navController.navigateUp() }
                         )
                     }
                     
@@ -267,7 +269,8 @@ fun KithubApp() {
                         PullRequestsListScreen(
                             onNavigateToPullRequest = { _, _, number ->
                                 navController.navigate("pr/$owner/$repo/$number")
-                            }
+                            },
+                            onNavigateBack = { navController.navigateUp() }
                         )
                     }
                     
@@ -283,7 +286,8 @@ fun KithubApp() {
                         CommitsListScreen(
                             onNavigateToCommit = { sha ->
                                 navController.navigate("commit/$owner/$repo/$sha")
-                            }
+                            },
+                            onNavigateBack = { navController.navigateUp() }
                         )
                     }
                     
@@ -314,7 +318,8 @@ fun KithubApp() {
                         ContributorsListScreen(
                             onNavigateToUser = { username ->
                                 navController.navigate("user/$username")
-                            }
+                            },
+                            onNavigateBack = { navController.navigateUp() }
                         )
                     }
                     
@@ -354,7 +359,8 @@ fun KithubApp() {
                         IssueDetailScreen(
                             onNavigateToUser = { username ->
                                 navController.navigate("user/$username")
-                            }
+                            },
+                            onNavigateBack = { navController.navigateUp() }
                         )
                     }
                     
@@ -369,7 +375,8 @@ fun KithubApp() {
                         PullRequestDetailScreen(
                             onNavigateToUser = { username ->
                                 navController.navigate("user/$username")
-                            }
+                            },
+                            onNavigateBack = { navController.navigateUp() }
                         )
                     }
                     
@@ -381,7 +388,9 @@ fun KithubApp() {
                             navArgument("sha") { type = NavType.StringType }
                         )
                     ) {
-                        CommitDetailScreen()
+                        CommitDetailScreen(
+                            onNavigateBack = { navController.navigateUp() }
+                        )
                     }
                     
                     composable(

@@ -1,8 +1,10 @@
 package com.kingzcheung.kithub.presentation.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -16,37 +18,35 @@ import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.UserBrief
 import com.kingzcheung.kithub.presentation.ui.components.*
 import com.kingzcheung.kithub.presentation.viewmodel.UserViewModel
+import com.kyant.backdrop.backdrops.layerBackdrop
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Suppress("UNUSED_PARAMETER")
 fun UserScreen(
     username: String,
     onNavigateToRepository: (String, String) -> Unit,
+    onNavigateBack: () -> Unit = {},
     viewModel: UserViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val strings = LocalStrings.current
     var selectedTab by remember { mutableStateOf(0) }
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(state.user?.login ?: strings.getProfile(context)) },
-                actions = {
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
-                    }
-                }
-            )
-        }
-    ) { padding ->
+
+    // 沉浸式顶栏：内容铺到状态栏下，滚动时栏面渐显渐变模糊
+    val listState = rememberLazyListState()
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
+    val materialFraction = rememberImmersiveMaterialFraction(listState)
+    val barPadding = immersiveTopBarContentPadding()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         if (state.loading && state.user == null) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -56,8 +56,14 @@ fun UserScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(padding),
-                    contentPadding = PaddingValues(16.dp),
+                        .layerBackdrop(listBackdrop),
+                    state = listState,
+                    contentPadding = PaddingValues(
+                        top = barPadding.calculateTopPadding() + 8.dp,
+                        start = 16.dp,
+                        end = 16.dp,
+                        bottom = 16.dp
+                    ),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item {
@@ -180,5 +186,22 @@ fun UserScreen(
                 }
             }
         }
+
+        ImmersiveTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = listBackdrop,
+            materialFraction = materialFraction,
+            navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                }
+            },
+            title = { Text(state.user?.login ?: strings.getProfile(context)) },
+            actions = {
+                IconButton(onClick = { }) {
+                    Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
+                }
+            }
+        )
     }
 }
