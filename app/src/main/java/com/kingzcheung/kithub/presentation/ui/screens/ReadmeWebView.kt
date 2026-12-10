@@ -53,11 +53,10 @@ fun ReadmeWebView(
             @JavascriptInterface
             fun onContentHeight(heightPx: Int) {
                 if (heightPx > 0) {
-                    // JS 桥回调在 JavaBridge 线程，切回主线程更新 Compose 状态
+                    // JS 桥回调在 JavaBridge 线程，切回主线程更新 Compose 状态。
+                    // 注意：视口 device-width 下 CSS px 就是 dp，不需要再除 density！
                     android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        val heightDp = heightPx / density.density
-                        // 高度只增不减，避免图片/异步内容抖动导致列表反复重排
-                        if (heightDp > contentHeightDp) contentHeightDp = heightDp
+                        if (heightPx > contentHeightDp) contentHeightDp = heightPx.toFloat()
                     }
                 }
             }
@@ -79,13 +78,12 @@ fun ReadmeWebView(
                         override fun onPageFinished(view: WebView?, url: String?) {
                             super.onPageFinished(view, url)
                             view?.evaluateJavascript(
-                                "(function(){var c=document.getElementById('content');" +
-                                    "return c?Math.ceil(c.getBoundingClientRect().height):0})()"
+                                "(function(){return Math.ceil(document.documentElement.scrollHeight)})()"
                             ) { result ->
                                 val heightPx = result?.trim()?.toIntOrNull()
-                                if (heightPx != null && heightPx > 0) {
-                                    val heightDp = heightPx / density.density
-                                    if (heightDp > contentHeightDp) contentHeightDp = heightDp
+                                if (heightPx != null && heightPx > 0 && heightPx > contentHeightDp) {
+                                    // CSS px == dp（device-width 视口），直接使用
+                                    contentHeightDp = heightPx.toFloat()
                                 }
                             }
                         }
@@ -106,8 +104,9 @@ fun ReadmeWebView(
                     overScrollMode = android.view.View.OVER_SCROLL_NEVER
 
                     webViewRef.value = this
+                    // base URL 用 blob 路径，让 README 里的相对链接（如 LICENSE、README.zh-CN.md）解析到正确页面
                     loadDataWithBaseURL(
-                        "https://github.com/$owner/$repo",
+                        "https://github.com/$owner/$repo/blob/$branch/",
                         generateReadmeHtml(markdown, isDark, owner, repo, branch),
                         "text/html", "UTF-8", null
                     )
@@ -120,7 +119,7 @@ fun ReadmeWebView(
                 if (loadKeys[webView] != loadKey) {
                     loadKeys[webView] = loadKey
                     webView.loadDataWithBaseURL(
-                        "https://github.com/$owner/$repo",
+                        "https://github.com/$owner/$repo/blob/$branch/",
                         generateReadmeHtml(markdown, isDark, owner, repo, branch),
                         "text/html", "UTF-8", null
                     )
@@ -172,13 +171,22 @@ private class ReadmeGestureWebView(context: Context) : WebView(context) {
         val density = resources.displayMetrics.density
         val cssX = xPx / density
         val cssY = yPx / density
+        // 先 elementFromPoint 命中，失败则找包含该点的最近锚点（容忍图片加载引起的轻微回流）
         val js = "(function(){var el=document.elementFromPoint($cssX,$cssY);" +
-            "var a=el&&el.closest?el.closest('a'):null;return a&&a.href?a.href:''})()"
+            "var a=el&&el.closest?el.closest('a'):null;" +
+            "if(!a){var as=document.querySelectorAll('a');" +
+            "for(var i=0;i<as.length;i++){var r=as[i].getBoundingClientRect();" +
+            "if($cssX>=r.left-8&&$cssX<=r.right+8&&$cssY>=r.top-8&&$cssY<=r.bottom+8){a=as[i];break}}}" +
+            "return a&&a.href?a.href:''})()"
         evaluateJavascript(js) { result ->
             val href = result?.trim()?.trim('"') ?: ""
             if (href.startsWith("http")) {
                 try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(href)))
+                    // WebView 的 context 是 Application context，必须带 NEW_TASK
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(href))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
                 } catch (_: Exception) {
                 }
             }
@@ -264,16 +272,14 @@ fun generateReadmeHtml(markdown: String, isDark: Boolean, owner: String, repo: S
             margin: 0 0 16px 0;
         }
         blockquote > :last-child { margin-bottom: 0; }
-        /* 表格：列宽按内容自适应（同 GitHub 网页版），超宽时表格内部横向滑动 */
+        /* 表格：压进屏宽（WebView 不接收触摸，横向滚动不可用），列宽自动压缩 */
         table {
             border-collapse: collapse;
             border-spacing: 0;
             margin: 16px 0;
-            display: block;
-            width: max-content;
+            display: table;
+            width: 100%;
             max-width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
         }
         table { font-size: .93em; }
         th, td {
@@ -283,8 +289,8 @@ fun generateReadmeHtml(markdown: String, isDark: Boolean, owner: String, repo: S
             vertical-align: top;
             word-break: break-word;
         }
-        /* 表头不折行，避免「CPU 包」被拆成 CP/U/包 */
-        th { background-color: $codeBgColor; font-weight: 600; white-space: nowrap; }
+        /* 表头不拆字，避免「CPU 包」被拆成 CP/U/包 */
+        th { background-color: $codeBgColor; font-weight: 600; word-break: keep-all; }
         tr:nth-child(2n) td { background-color: $codeBgColor; }
         img {
             max-width: 100% !important;
@@ -350,7 +356,8 @@ fun generateReadmeHtml(markdown: String, isDark: Boolean, owner: String, repo: S
         function reportHeight() {
             clearTimeout(heightTimer);
             heightTimer = setTimeout(function() {
-                var h = Math.ceil(content.getBoundingClientRect().height);
+                // scrollHeight 包含末段 margin，避免最后一行被裁
+                var h = Math.ceil(document.documentElement.scrollHeight);
                 if (window.AndroidBridge && h > 0) { AndroidBridge.onContentHeight(h); }
             }, 150);
         }
