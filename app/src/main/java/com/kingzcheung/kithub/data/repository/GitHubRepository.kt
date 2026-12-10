@@ -112,6 +112,9 @@ class IssueRepository @Inject constructor(
     suspend fun getIssue(owner: String, repo: String, number: Int): Issue =
         api.getIssue(owner, repo, number).toDomain()
     
+    suspend fun createIssue(owner: String, repo: String, title: String, body: String?): Issue =
+        api.createIssue(owner, repo, com.kingzcheung.kithub.data.remote.api.CreateIssueRequest(title, body)).toDomain()
+    
     suspend fun searchIssues(query: String, page: Int = 1): SearchResult<Issue> {
         val result = api.searchIssues(query, page = page)
         return SearchResult(

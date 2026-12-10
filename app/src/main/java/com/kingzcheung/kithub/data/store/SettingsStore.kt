@@ -33,7 +33,12 @@ enum class ThemeColor(val displayName: String, val seedColor: androidx.compose.u
 enum class AppLanguage {
     ENGLISH,
     CHINESE,
-    SYSTEM
+    SYSTEM,
+    // 追加在尾部：ordinal 会被持久化，不能插入中间
+    CHINESE_TRADITIONAL_HK,
+    CHINESE_TRADITIONAL_TW,
+    JAPANESE,
+    KOREAN
 }
 
 class SettingsStore(private val context: Context) {

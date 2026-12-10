@@ -83,9 +83,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
     
-    fun setAppLanguage(language: AppLanguage) {
+    fun setAppLanguage(language: AppLanguage, onDone: () -> Unit = {}) {
         viewModelScope.launch {
             settingsStore.setAppLanguage(language)
+            onDone()
         }
     }
     

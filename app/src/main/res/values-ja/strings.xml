@@ -1,0 +1,281 @@
+<resources>
+    <string name="app_name">Kithub</string>
+    <string name="github_icon">GitHub</string>
+    <string name="loading">読み込み中...</string>
+    <string name="error_retry">エラーが発生しました。タップして再試行</string>
+    <string name="no_results">結果が見つかりません</string>
+    
+    <string name="home">ホーム</string>
+    <string name="search">検索</string>
+    <string name="notifications">通知</string>
+    <string name="profile">プロフィール</string>
+    <string name="settings">設定</string>
+    <string name="logout">ログアウト</string>
+    <string name="dark_mode">ダークモード</string>
+    
+    <string name="sign_in_github">GitHub でログイン</string>
+    <string name="sign_in_device">デバイスコードでログイン</string>
+    
+    <string name="stars">スター</string>
+    <string name="forks">フォーク</string>
+    <string name="watchers">ウォッチャー</string>
+    <string name="issues">イシュー</string>
+    <string name="pulls">プルリクエスト</string>
+    <string name="code">コード</string>
+    <string name="commits">コミット</string>
+    <string name="repositories">リポジトリ</string>
+    <string name="followers">フォロワー</string>
+    <string name="following">フォロー中</string>
+    
+    <string name="open">オープン</string>
+    <string name="closed">クローズ</string>
+    <string name="merged">マージ済み</string>
+    <string name="draft">下書き</string>
+    
+    <string name="back">戻る</string>
+    <string name="retry">再試行</string>
+    <string name="error">エラー</string>
+    <string name="cancel">キャンセル</string>
+    <string name="done">完了</string>
+    <string name="close">閉じる</string>
+    <string name="selected">選択済み</string>
+    
+    <string name="language">言語</string>
+    <string name="license">ライセンス</string>
+    <string name="default_branch">デフォルトブランチ</string>
+    <string name="view_code">コードを見る</string>
+    
+    <string name="general">一般</string>
+    <string name="theme">テーマ</string>
+    <string name="theme_color">テーマカラー</string>
+    <string name="light">ライト</string>
+    <string name="dark">ダーク</string>
+    <string name="follow_system">システムに従う</string>
+    
+    <string name="english">English</string>
+    <string name="chinese">中国語</string>
+    <string name="chinese_traditional_hk">繁体中文（香港）</string>
+    <string name="chinese_traditional_tw">繁体中文（台湾）</string>
+    <string name="japanese">日本語</string>
+    <string name="korean">韓国語</string>
+    
+    <string name="code_options">コードオプション</string>
+    <string name="code_options_subtitle">行番号、折り返し、テーマ</string>
+    <string name="word_wrap">自動折り返し</string>
+    <string name="line_numbers">行番号</string>
+    
+    <string name="account">アカウント</string>
+    <string name="github_account">GitHub アカウント</string>
+    <string name="logged_in">ログイン済み</string>
+    
+    <string name="logout_confirm_title">ログアウト</string>
+    <string name="logout_confirm_message">GitHub アカウントからログアウトしますか？</string>
+    
+    <string name="about">このアプリについて</string>
+    <string name="source_code">ソースコード</string>
+    <string name="view_on_github">GitHub で見る</string>
+    <string name="report_bug">バグを報告</string>
+    <string name="submit_issue">イシューを送信</string>
+    <string name="github_api_docs">GitHub API ドキュメント</string>
+    <string name="rest_api_docs">REST API ドキュメント</string>
+    
+    <string name="version_format">バージョン %s</string>
+    
+    <string name="quick_access">クイックアクセス</string>
+    <string name="your_repositories">あなたのリポジトリ</string>
+    <string name="starred">スター済み</string>
+    <string name="recent_activity">最近のアクティビティ</string>
+    <string name="organizations">組織</string>
+    
+    <string name="actions">ワークフロー</string>
+    <string name="contributors">貢献者</string>
+    <string name="releases">リリース</string>
+    
+    <string name="select_branch">ブランチを選択</string>
+    <string name="readme">README</string>
+    
+    <string name="network_error">ネットワークリクエストエラー</string>
+    
+    <string name="add_issue">イシューを追加</string>
+    <string name="new_issue">新しいイシュー</string>
+    <string name="issue_title">タイトル</string>
+    <string name="issue_description">説明</string>
+    <string name="create_issue">作成</string>
+    <string name="star">スター</string>
+    <string name="share">共有</string>
+    <string name="branch">ブランチ</string>
+    <string name="change_branch">ブランチを変更</string>
+    
+    <string name="pushed_to">にプッシュ</string>
+    <string name="opened_pr_in">で PR を作成</string>
+    <string name="opened_issue_in">でイシューを作成</string>
+    <string name="starred_repo">をスター</string>
+    <string name="forked">をフォーク</string>
+    <string name="created">を作成</string>
+    <string name="deleted">を削除</string>
+    <string name="released">をリリース</string>
+    <string name="commented_on">にコメント</string>
+    <string name="commented_on_commit_in">にコミットへコメント</string>
+    <string name="reviewed_pr_in">で PR をレビュー</string>
+    <string name="commented_on_pr_in">で PR にコメント</string>
+    <string name="acted_on">を操作</string>
+    
+    <string name="updated_ago">%s に更新</string>
+    <string name="no_workflows">ワークフローがありません</string>
+    <string name="no_workflow_runs">ワークフロー実行がありません</string>
+    <string name="no_contributors">貢献者がいません</string>
+    <string name="no_commits">コミットがありません</string>
+    <string name="no_issues">イシューがありません</string>
+    <string name="no_pull_requests">プルリクエストがありません</string>
+    
+    <string name="filter">フィルター</string>
+    <string name="all">すべて</string>
+    <string name="completed">完了</string>
+    <string name="running">実行中</string>
+    <string name="queued">待ち</string>
+    
+    <string name="include_anonymous">匿名の貢献者を含む</string>
+    <string name="contributors_commits">貢献者 %d 人、コミット %d 件</string>
+    
+    <string name="success">成功</string>
+    <string name="failed">失敗</string>
+    <string name="cancelled">キャンセル済み</string>
+    <string name="timed_out">タイムアウト</string>
+    <string name="skipped">スキップ</string>
+    
+    <string name="just_now">たった今</string>
+    <string name="minutes_ago">%d 分前</string>
+    <string name="hours_ago">%d 時間前</string>
+    <string name="days_ago">%d 日前</string>
+    
+    <string name="star_format">スター %d</string>
+    <string name="fork_format">フォーク %d</string>
+    <string name="issue_format">イシュー %d 件</string>
+    
+    <string name="github_client">Android 用 GitHub クライアント</string>
+    <string name="authenticate_github">GitHub で認証</string>
+    <string name="open_url">1. この URL を開く：</string>
+    <string name="enter_code">2. このコードを入力：</string>
+    <string name="waiting_auth">承認を待っています...</string>
+    <string name="continue_without_sign_in">ログインせずに続行</string>
+    <string name="explore">発見</string>
+    
+    <string name="load_more">もっと読み込む</string>
+    <string name="download">ダウンロード</string>
+    
+    <string name="filter_issues">イシューをフィルター</string>
+    <string name="filter_pull_requests">プルリクエストをフィルター</string>
+    <string name="apply">適用</string>
+    
+    <string name="show_all_notifications">すべての通知を表示</string>
+    <string name="mark_all_read_title">すべて既読にする</string>
+    <string name="mark_all_read_message">すべての通知を既読にしますか？</string>
+    <string name="mark_all_read">すべて既読</string>
+    
+    <string name="recently_starred">最近スターした</string>
+    <string name="recently_updated">最近更新</string>
+    <string name="full_name">氏名</string>
+    <string name="pushed">プッシュ</string>
+    
+    <string name="repos_format">リポジトリ (%d)</string>
+    
+    <string name="add_workflow_files">ワークフローファイルを .github/workflows/ に追加</string>
+    <string name="workflow_format">ワークフロー %d 件</string>
+    <string name="run_format">実行 %d 回</string>
+    <string name="workflow_runs">ワークフロー実行</string>
+    <string name="pinned_repositories">ピン留めリポジトリ</string>
+    <string name="contribution_activity">コントリビューション</string>
+    <string name="unknown">不明</string>
+    <string name="made_public">%s を公開</string>
+    <string name="activity_in">%s のアクティビティ</string>
+    <string name="published_release">%s にリリースを公開</string>
+    <string name="no_releases_found">リリースがありません</string>
+    <string name="no_organizations_found">組織がありません</string>
+    <string name="no_repositories_found">リポジトリがありません</string>
+    <string name="repository_format">リポジトリ %d 件</string>
+    <string name="starred_repository_format">スター済みリポジトリ %d 件</string>
+    <string name="organization_format">組織 %d 件</string>
+    
+    <string name="bio">自己紹介</string>
+    <string name="state">状態</string>
+    <string name="search_placeholder">検索...</string>
+    <string name="search_contents">コンテンツを検索</string>
+    <string name="search_for_repos_users_issues">リポジトリ、ユーザー、イシューを検索</string>
+    <string name="rate_limit_reached">レート制限に達しました。少し待ってください。</string>
+    <string name="results_format">結果 %d 件</string>
+    <string name="shown_format">%d 件を表示</string>
+    
+    <string name="no_activity">アクティビティがありません</string>
+    <string name="follow_some_users">ユーザーをフォローしてアクティビティを表示</string>
+    <string name="private_repo">プライベート</string>
+    <string name="fork_repo">フォーク</string>
+    <string name="forked_to">%s へフォーク</string>
+    <string name="organization_type">組織</string>
+    
+    <string name="staff">スタッフ</string>
+    <string name="anonymous">匿名</string>
+    <string name="commits_count">コミット %d 件</string>
+    <string name="commits_label">コミット</string>
+    <string name="expand_body">すべて表示</string>
+    <string name="collapse_body">折りたたむ</string>
+    <string name="show_all_assets">アセットをすべて表示 (%1$d 件)</string>
+    <string name="assets_format">アセット (%d)</string>
+    <string name="pre_release">プレリリース</string>
+    <string name="binary_file">バイナリファイル</string>
+    <string name="bytes_format">%d バイト</string>
+    <string name="branch_format">ブランチ: %s</string>
+    <string name="commits_in_branch">コミット %d 件</string>
+    <string name="pushed_commits">コミット %d 件をプッシュ</string>
+    
+    <string name="from_branch">から</string>
+    <string name="into_branch">先</string>
+    <string name="wants_to_merge">マージしようとしています</string>
+    <string name="additions">追加</string>
+    <string name="deletions">削除</string>
+    <string name="files_changed">ファイル</string>
+    <string name="total_changes">合計</string>
+    
+    <string name="author">作者</string>
+    <string name="committer">コミッター</string>
+    <string name="changed_files">変更ファイル (%d)</string>
+    
+    <string name="description">説明</string>
+    <string name="labels">ラベル</string>
+    <string name="assignees">担当者</string>
+    <string name="comments_format">コメント %d 件</string>
+    <string name="opened_this_issue">このイシューを開きました</string>
+    <string name="reviews_format">レビュー %d 件</string>
+    
+    <string name="refresh">更新</string>
+    <string name="sort">並び替え</string>
+    <string name="show_unread_only">未読のみ表示</string>
+    <string name="show_all">すべて表示</string>
+    <string name="mark_all_read_button">すべて既読</string>
+    <string name="mark_as_read">既読にする</string>
+    <string name="mark_as_done">完了にする</string>
+    
+    <string name="pull_request">プルリクエスト</string>
+    <string name="created_ref">%s を作成</string>
+    <string name="deleted_ref">%s を削除</string>
+    <string name="merged_pr">PR #%d をマージ</string>
+    <string name="closed_pr">PR #%d をクローズ</string>
+    <string name="opened_pr">PR #%d を開く</string>
+    <string name="reopened_pr">PR #%d を再オープン</string>
+    <string name="updated_pr">PR #%d を更新</string>
+    <string name="reviewed_pr">PR をレビュー (%s)</string>
+    <string name="commented_on_pr_review">PR レビューにコメント</string>
+    
+    <string name="repos_tab">リポジトリ</string>
+    <string name="starred_tab">スター済み</string>
+    <string name="followers_tab">フォロワー</string>
+    <string name="following_tab">フォロー中</string>
+    
+    <string name="loading_more">読み込み中...</string>
+    <string name="draft_label">下書き</string>
+    
+    <string name="total_filter">合計</string>
+    <string name="no_unread_notifications">未読の通知はありません</string>
+    <string name="view_profile">プロフィールを見る</string>
+    
+    <string name="repos_count">リポジトリ (%d)</string>
+</resources>

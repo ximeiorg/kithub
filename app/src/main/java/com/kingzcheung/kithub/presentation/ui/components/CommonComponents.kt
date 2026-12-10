@@ -49,6 +49,8 @@ fun ErrorState(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val strings = com.kingzcheung.kithub.LocalStrings.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -56,7 +58,7 @@ fun ErrorState(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Error",
+            text = strings.getError(context),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.error
         )
@@ -68,7 +70,7 @@ fun ErrorState(
         )
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = onRetry) {
-            Text("Retry")
+            Text(strings.getRetry(context))
         }
     }
 }

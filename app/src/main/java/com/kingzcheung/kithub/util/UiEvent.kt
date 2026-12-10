@@ -7,4 +7,6 @@ sealed class UiEvent {
     ) : UiEvent()
     
     data class ShowMessage(val message: String) : UiEvent()
+    
+    data class IssueCreated(val number: Int) : UiEvent()
 }

@@ -79,6 +79,13 @@ interface GitHubApi {
         @Path("number") number: Int
     ): IssueDto
     
+    @POST("repos/{owner}/{repo}/issues")
+    suspend fun createIssue(
+        @Path("owner") owner: String,
+        @Path("repo") repo: String,
+        @Body request: CreateIssueRequest
+    ): IssueDto
+    
     @GET("repos/{owner}/{repo}/pulls")
     suspend fun getPullRequests(
         @Path("owner") owner: String,
@@ -302,4 +309,9 @@ data class SearchResult<T>(
     val totalCount: Int,
     val incompleteResults: Boolean = false,
     val items: List<T>
+)
+
+data class CreateIssueRequest(
+    val title: String,
+    val body: String? = null
 )

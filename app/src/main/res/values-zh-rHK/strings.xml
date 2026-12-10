@@ -1,0 +1,281 @@
+<resources>
+    <string name="app_name">Kithub</string>
+    <string name="github_icon">GitHub</string>
+    <string name="loading">載入中...</string>
+    <string name="error_retry">發生錯誤，點擊重試</string>
+    <string name="no_results">找不到結果</string>
+    
+    <string name="home">首頁</string>
+    <string name="search">搜尋</string>
+    <string name="notifications">通知</string>
+    <string name="profile">個人檔案</string>
+    <string name="settings">設定</string>
+    <string name="logout">登出</string>
+    <string name="dark_mode">深色模式</string>
+    
+    <string name="sign_in_github">使用 GitHub 登入</string>
+    <string name="sign_in_device">使用裝置代碼登入</string>
+    
+    <string name="stars">星標</string>
+    <string name="forks">分叉</string>
+    <string name="watchers">觀察者</string>
+    <string name="issues">問題</string>
+    <string name="pulls">合併請求</string>
+    <string name="code">程式碼</string>
+    <string name="commits">提交</string>
+    <string name="repositories">倉庫</string>
+    <string name="followers">追蹤者</string>
+    <string name="following">正在追蹤</string>
+    
+    <string name="open">開啟</string>
+    <string name="closed">已關閉</string>
+    <string name="merged">已合併</string>
+    <string name="draft">草稿</string>
+    
+    <string name="back">返回</string>
+    <string name="retry">重試</string>
+    <string name="error">錯誤</string>
+    <string name="cancel">取消</string>
+    <string name="done">完成</string>
+    <string name="close">關閉</string>
+    <string name="selected">已選取</string>
+    
+    <string name="language">語言</string>
+    <string name="license">授權</string>
+    <string name="default_branch">預設分支</string>
+    <string name="view_code">檢視程式碼</string>
+    
+    <string name="general">一般</string>
+    <string name="theme">主題</string>
+    <string name="theme_color">主題顏色</string>
+    <string name="light">淺色</string>
+    <string name="dark">深色</string>
+    <string name="follow_system">跟隨系統</string>
+    
+    <string name="english">English</string>
+    <string name="chinese">簡體中文</string>
+    <string name="chinese_traditional_hk">繁體中文（香港）</string>
+    <string name="chinese_traditional_tw">繁體中文（臺灣）</string>
+    <string name="japanese">日本語</string>
+    <string name="korean">한국어</string>
+    
+    <string name="code_options">程式碼選項</string>
+    <string name="code_options_subtitle">行號、自動換行、主題</string>
+    <string name="word_wrap">自動換行</string>
+    <string name="line_numbers">顯示行號</string>
+    
+    <string name="account">帳戶</string>
+    <string name="github_account">GitHub 帳戶</string>
+    <string name="logged_in">已登入</string>
+    
+    <string name="logout_confirm_title">登出</string>
+    <string name="logout_confirm_message">確定要登出 GitHub 帳戶嗎？</string>
+    
+    <string name="about">關於</string>
+    <string name="source_code">原始碼</string>
+    <string name="view_on_github">在 GitHub 上檢視</string>
+    <string name="report_bug">回報問題</string>
+    <string name="submit_issue">提交問題</string>
+    <string name="github_api_docs">GitHub API 文件</string>
+    <string name="rest_api_docs">REST API 文件</string>
+    
+    <string name="version_format">版本 %s</string>
+    
+    <string name="quick_access">快速存取</string>
+    <string name="your_repositories">你的倉庫</string>
+    <string name="starred">已星標</string>
+    <string name="recent_activity">最近活動</string>
+    <string name="organizations">組織</string>
+    
+    <string name="actions">工作流程</string>
+    <string name="contributors">貢獻者</string>
+    <string name="releases">發布</string>
+    
+    <string name="select_branch">選擇分支</string>
+    <string name="readme">README</string>
+    
+    <string name="network_error">網路請求錯誤</string>
+    
+    <string name="add_issue">新增問題</string>
+    <string name="new_issue">新增 Issue</string>
+    <string name="issue_title">標題</string>
+    <string name="issue_description">描述</string>
+    <string name="create_issue">建立</string>
+    <string name="star">星標</string>
+    <string name="share">分享</string>
+    <string name="branch">分支</string>
+    <string name="change_branch">變更分支</string>
+    
+    <string name="pushed_to">推送至</string>
+    <string name="opened_pr_in">在</string>
+    <string name="opened_issue_in">在</string>
+    <string name="starred_repo">星標了</string>
+    <string name="forked">分叉了</string>
+    <string name="created">建立了</string>
+    <string name="deleted">刪除了</string>
+    <string name="released">發布了</string>
+    <string name="commented_on">評論了</string>
+    <string name="commented_on_commit_in">評論了提交於</string>
+    <string name="reviewed_pr_in">審查了合併請求於</string>
+    <string name="commented_on_pr_in">評論了合併請求於</string>
+    <string name="acted_on">操作了</string>
+    
+    <string name="updated_ago">更新於 %s</string>
+    <string name="no_workflows">找不到工作流程</string>
+    <string name="no_workflow_runs">找不到工作流程執行</string>
+    <string name="no_contributors">找不到貢獻者</string>
+    <string name="no_commits">找不到提交</string>
+    <string name="no_issues">找不到問題</string>
+    <string name="no_pull_requests">找不到合併請求</string>
+    
+    <string name="filter">篩選</string>
+    <string name="all">全部</string>
+    <string name="completed">已完成</string>
+    <string name="running">執行中</string>
+    <string name="queued">隊列中</string>
+    
+    <string name="include_anonymous">包含匿名貢獻者</string>
+    <string name="contributors_commits">%d 位貢獻者，%d 次提交</string>
+    
+    <string name="success">成功</string>
+    <string name="failed">失敗</string>
+    <string name="cancelled">已取消</string>
+    <string name="timed_out">超時</string>
+    <string name="skipped">已跳過</string>
+    
+    <string name="just_now">剛剛</string>
+    <string name="minutes_ago">%d 分鐘前</string>
+    <string name="hours_ago">%d 小時前</string>
+    <string name="days_ago">%d 天前</string>
+    
+    <string name="star_format">%d 星標</string>
+    <string name="fork_format">%d 分叉</string>
+    <string name="issue_format">%d 問題</string>
+    
+    <string name="github_client">Android GitHub 用戶端</string>
+    <string name="authenticate_github">使用 GitHub 驗證</string>
+    <string name="open_url">1. 開啟此連結：</string>
+    <string name="enter_code">2. 輸入此代碼：</string>
+    <string name="waiting_auth">等待授權中...</string>
+    <string name="continue_without_sign_in">不登入繼續</string>
+    <string name="explore">探索</string>
+    
+    <string name="load_more">載入更多</string>
+    <string name="download">下載</string>
+    
+    <string name="filter_issues">篩選問題</string>
+    <string name="filter_pull_requests">篩選合併請求</string>
+    <string name="apply">套用</string>
+    
+    <string name="show_all_notifications">顯示所有通知</string>
+    <string name="mark_all_read_title">全部標記為已讀</string>
+    <string name="mark_all_read_message">確定要將所有通知標記為已讀嗎？</string>
+    <string name="mark_all_read">全部已讀</string>
+    
+    <string name="recently_starred">最近星標</string>
+    <string name="recently_updated">最近更新</string>
+    <string name="full_name">全名</string>
+    <string name="pushed">推送時間</string>
+    
+    <string name="repos_format">倉庫 (%d)</string>
+    
+    <string name="add_workflow_files">新增工作流程檔案到 .github/workflows/</string>
+    <string name="workflow_format">%d 個工作流程</string>
+    <string name="run_format">%d 次執行</string>
+    <string name="workflow_runs">工作流程執行</string>
+    <string name="pinned_repositories">釘選倉庫</string>
+    <string name="contribution_activity">貢獻活動</string>
+    <string name="unknown">未知</string>
+    <string name="made_public">公開了 %s</string>
+    <string name="activity_in">%s 的活動</string>
+    <string name="published_release">在 %s 發布了版本</string>
+    <string name="no_releases_found">找不到發布</string>
+    <string name="no_organizations_found">找不到組織</string>
+    <string name="no_repositories_found">找不到倉庫</string>
+    <string name="repository_format">%d 個倉庫</string>
+    <string name="starred_repository_format">%d 個已星標倉庫</string>
+    <string name="organization_format">%d 個組織</string>
+    
+    <string name="bio">簡介</string>
+    <string name="state">狀態</string>
+    <string name="search_placeholder">搜尋...</string>
+    <string name="search_contents">搜尋你的內容</string>
+    <string name="search_for_repos_users_issues">搜尋倉庫、用戶或問題</string>
+    <string name="rate_limit_reached">已達速率限制，請稍候片刻</string>
+    <string name="results_format">%d 個結果</string>
+    <string name="shown_format">顯示 %d 個</string>
+    
+    <string name="no_activity">沒有活動</string>
+    <string name="follow_some_users">追蹤一些用戶以在此檢視他們的活動</string>
+    <string name="private_repo">私有</string>
+    <string name="fork_repo">分叉</string>
+    <string name="forked_to">分叉到 %s</string>
+    <string name="organization_type">組織</string>
+    
+    <string name="staff">員工</string>
+    <string name="anonymous">匿名</string>
+    <string name="commits_count">%d 次提交</string>
+    <string name="commits_label">次提交</string>
+    <string name="expand_body">顯示全部</string>
+    <string name="collapse_body">收起</string>
+    <string name="show_all_assets">顯示全部 %1$d 個附件</string>
+    <string name="assets_format">附件 (%d)</string>
+    <string name="pre_release">預發布</string>
+    <string name="binary_file">二進位檔案</string>
+    <string name="bytes_format">%d 位元組</string>
+    <string name="branch_format">分支: %s</string>
+    <string name="commits_in_branch">%d 次提交</string>
+    <string name="pushed_commits">推送了 %d 次提交</string>
+    
+    <string name="from_branch">從</string>
+    <string name="into_branch">至</string>
+    <string name="wants_to_merge">想要合併</string>
+    <string name="additions">新增</string>
+    <string name="deletions">刪除</string>
+    <string name="files_changed">檔案</string>
+    <string name="total_changes">總計</string>
+    
+    <string name="author">作者</string>
+    <string name="committer">提交者</string>
+    <string name="changed_files">變更的檔案 (%d)</string>
+    
+    <string name="description">描述</string>
+    <string name="labels">標籤</string>
+    <string name="assignees">負責人</string>
+    <string name="comments_format">%d 則評論</string>
+    <string name="opened_this_issue">開啟了此問題</string>
+    <string name="reviews_format">%d 次審查</string>
+    
+    <string name="refresh">重新整理</string>
+    <string name="sort">排序</string>
+    <string name="show_unread_only">僅顯示未讀</string>
+    <string name="show_all">顯示全部</string>
+    <string name="mark_all_read_button">全部已讀</string>
+    <string name="mark_as_read">標記為已讀</string>
+    <string name="mark_as_done">標記為完成</string>
+    
+    <string name="pull_request">合併請求</string>
+    <string name="created_ref">建立了 %s</string>
+    <string name="deleted_ref">刪除了 %s</string>
+    <string name="merged_pr">合併了 PR #%d</string>
+    <string name="closed_pr">關閉了 PR #%d</string>
+    <string name="opened_pr">開啟了 PR #%d</string>
+    <string name="reopened_pr">重新開啟了 PR #%d</string>
+    <string name="updated_pr">更新了 PR #%d</string>
+    <string name="reviewed_pr">審查了 PR (%s)</string>
+    <string name="commented_on_pr_review">評論了 PR 審查</string>
+    
+    <string name="repos_tab">倉庫</string>
+    <string name="starred_tab">已星標</string>
+    <string name="followers_tab">追蹤者</string>
+    <string name="following_tab">正在追蹤</string>
+    
+    <string name="loading_more">載入中...</string>
+    <string name="draft_label">草稿</string>
+    
+    <string name="total_filter">總計</string>
+    <string name="no_unread_notifications">沒有未讀通知</string>
+    <string name="view_profile">檢視個人檔案</string>
+    
+    <string name="repos_count">倉庫 (%d)</string>
+</resources>

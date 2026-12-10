@@ -248,8 +248,12 @@ fun SettingsScreen(
         LanguageSelectionDialog(
             currentLanguage = settings.appLanguage,
             onLanguageSelected = { lang ->
-                settingsViewModel.setAppLanguage(lang)
                 showLanguageDialog = false
+                if (lang != settings.appLanguage) {
+                    // 写完后重建 Activity，让 attachBaseContext 用新语言包装上下文
+                    val activity = context as? android.app.Activity
+                    settingsViewModel.setAppLanguage(lang) { activity?.recreate() }
+                }
             },
             onDismiss = { showLanguageDialog = false },
             context = context,
@@ -406,7 +410,17 @@ fun LanguageSelectionDialog(
         title = { Text(strings.getLanguage(context)) },
         text = {
             Column {
-                AppLanguage.values().forEach { lang ->
+                // 展示顺序：先具体语言，"跟随系统"放最后
+                val orderedLanguages = listOf(
+                    AppLanguage.ENGLISH,
+                    AppLanguage.CHINESE,
+                    AppLanguage.CHINESE_TRADITIONAL_HK,
+                    AppLanguage.CHINESE_TRADITIONAL_TW,
+                    AppLanguage.JAPANESE,
+                    AppLanguage.KOREAN,
+                    AppLanguage.SYSTEM
+                )
+                orderedLanguages.forEach { lang ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -579,6 +593,10 @@ fun getLanguageDisplayText(lang: AppLanguage, context: Context, strings: com.kin
     return when (lang) {
         AppLanguage.ENGLISH -> strings.getEnglish(context)
         AppLanguage.CHINESE -> strings.getChinese(context)
+        AppLanguage.CHINESE_TRADITIONAL_HK -> strings.getChineseTraditionalHK(context)
+        AppLanguage.CHINESE_TRADITIONAL_TW -> strings.getChineseTraditionalTW(context)
+        AppLanguage.JAPANESE -> strings.getJapanese(context)
+        AppLanguage.KOREAN -> strings.getKorean(context)
         AppLanguage.SYSTEM -> strings.getFollowSystem(context)
     }
 }

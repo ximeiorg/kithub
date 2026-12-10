@@ -10,10 +10,14 @@ import com.kingzcheung.kithub.data.repository.PullRequestRepository
 import com.kingzcheung.kithub.data.repository.RepositoryRepository
 import com.kingzcheung.kithub.domain.model.*
 import com.kingzcheung.kithub.util.ErrorNotifier
+import com.kingzcheung.kithub.util.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,7 +34,9 @@ data class RepositoryState(
     val languages: Map<String, Int> = emptyMap(),
     val loading: Boolean = true,
     val isStarred: Boolean = false,
-    val currentPath: String = ""
+    val currentPath: String = "",
+    val creatingIssue: Boolean = false,
+    val createIssueError: String? = null
 )
 
 @HiltViewModel
@@ -52,6 +58,9 @@ class RepositoryViewModel @Inject constructor(
     
     private val _state = MutableStateFlow(RepositoryState())
     val state: StateFlow<RepositoryState> = _state.asStateFlow()
+    
+    private val _events = Channel<UiEvent>(Channel.BUFFERED)
+    val events: Flow<UiEvent> = _events.receiveAsFlow()
     
     init {
         loadRepository()
@@ -199,6 +208,23 @@ class RepositoryViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e(TAG, "Error toggling star: ${e.message}", e)
                 errorNotifier.showError(e.message ?: "Unknown error") { toggleStar() }
+            }
+        }
+    }
+    
+    fun createIssue(title: String, body: String) {
+        viewModelScope.launch {
+            _state.update { it.copy(creatingIssue = true, createIssueError = null) }
+            try {
+                val issue = issueRepository.createIssue(
+                    owner, repo, title.trim(), body.trim().ifBlank { null }
+                )
+                _events.trySend(UiEvent.IssueCreated(issue.number))
+            } catch (e: Exception) {
+                Log.e(TAG, "Create issue failed: ${e.message}", e)
+                _state.update { it.copy(createIssueError = e.localizedMessage ?: "Create issue failed") }
+            } finally {
+                _state.update { it.copy(creatingIssue = false) }
             }
         }
     }

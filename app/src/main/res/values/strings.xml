@@ -34,6 +34,7 @@
     
     <string name="back">Back</string>
     <string name="retry">Retry</string>
+    <string name="error">Error</string>
     <string name="cancel">Cancel</string>
     <string name="done">Done</string>
     <string name="close">Close</string>
@@ -53,6 +54,10 @@
     
     <string name="english">English</string>
     <string name="chinese">中文</string>
+    <string name="chinese_traditional_hk">Traditional Chinese (HK)</string>
+    <string name="chinese_traditional_tw">Traditional Chinese (TW)</string>
+    <string name="japanese">Japanese</string>
+    <string name="korean">Korean</string>
     
     <string name="code_options">Code Options</string>
     <string name="code_options_subtitle">Line numbers, word wrap, theme</string>
@@ -92,6 +97,10 @@
     <string name="network_error">Network request error</string>
     
     <string name="add_issue">Add Issue</string>
+    <string name="new_issue">New Issue</string>
+    <string name="issue_title">Title</string>
+    <string name="issue_description">Description</string>
+    <string name="create_issue">Create</string>
     <string name="star">Star</string>
     <string name="share">Share</string>
     <string name="branch">Branch</string>

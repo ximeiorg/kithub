@@ -1,0 +1,281 @@
+<resources>
+    <string name="app_name">Kithub</string>
+    <string name="github_icon">GitHub</string>
+    <string name="loading">로딩 중...</string>
+    <string name="error_retry">오류가 발생했습니다. 탭하여 재시도</string>
+    <string name="no_results">결과를 찾을 수 없습니다</string>
+    
+    <string name="home">홈</string>
+    <string name="search">검색</string>
+    <string name="notifications">알림</string>
+    <string name="profile">프로필</string>
+    <string name="settings">설정</string>
+    <string name="logout">로그아웃</string>
+    <string name="dark_mode">다크 모드</string>
+    
+    <string name="sign_in_github">GitHub로 로그인</string>
+    <string name="sign_in_device">디바이스 코드로 로그인</string>
+    
+    <string name="stars">스타</string>
+    <string name="forks">포크</string>
+    <string name="watchers">워처</string>
+    <string name="issues">이슈</string>
+    <string name="pulls">풀 리퀘스트</string>
+    <string name="code">코드</string>
+    <string name="commits">커밋</string>
+    <string name="repositories">리포지토리</string>
+    <string name="followers">팔로워</string>
+    <string name="following">팔로잉</string>
+    
+    <string name="open">열림</string>
+    <string name="closed">닫힘</string>
+    <string name="merged">병합됨</string>
+    <string name="draft">초안</string>
+    
+    <string name="back">뒤로</string>
+    <string name="retry">재시도</string>
+    <string name="error">오류</string>
+    <string name="cancel">취소</string>
+    <string name="done">완료</string>
+    <string name="close">닫기</string>
+    <string name="selected">선택됨</string>
+    
+    <string name="language">언어</string>
+    <string name="license">라이선스</string>
+    <string name="default_branch">기본 브랜치</string>
+    <string name="view_code">코드 보기</string>
+    
+    <string name="general">일반</string>
+    <string name="theme">테마</string>
+    <string name="theme_color">테마 색상</string>
+    <string name="light">라이트</string>
+    <string name="dark">다크</string>
+    <string name="follow_system">시스템 따르기</string>
+    
+    <string name="english">English</string>
+    <string name="chinese">중국어</string>
+    <string name="chinese_traditional_hk">繁體中文（香港）</string>
+    <string name="chinese_traditional_tw">繁體中文（臺灣）</string>
+    <string name="japanese">일본어</string>
+    <string name="korean">한국어</string>
+    
+    <string name="code_options">코드 옵션</string>
+    <string name="code_options_subtitle">줄 번호, 줄 바꿈, 테마</string>
+    <string name="word_wrap">줄 바꿈</string>
+    <string name="line_numbers">줄 번호</string>
+    
+    <string name="account">계정</string>
+    <string name="github_account">GitHub 계정</string>
+    <string name="logged_in">로그인됨</string>
+    
+    <string name="logout_confirm_title">로그아웃</string>
+    <string name="logout_confirm_message">GitHub 계정에서 로그아웃하시겠어요?</string>
+    
+    <string name="about">정보</string>
+    <string name="source_code">소스 코드</string>
+    <string name="view_on_github">GitHub에서 보기</string>
+    <string name="report_bug">버그 신고</string>
+    <string name="submit_issue">이슈 제출</string>
+    <string name="github_api_docs">GitHub API 문서</string>
+    <string name="rest_api_docs">REST API 문서</string>
+    
+    <string name="version_format">버전 %s</string>
+    
+    <string name="quick_access">빠른 액세스</string>
+    <string name="your_repositories">내 리포지토리</string>
+    <string name="starred">스타 누름</string>
+    <string name="recent_activity">최근 활동</string>
+    <string name="organizations">조직</string>
+    
+    <string name="actions">워크플로</string>
+    <string name="contributors">기여자</string>
+    <string name="releases">릴리스</string>
+    
+    <string name="select_branch">브랜치 선택</string>
+    <string name="readme">README</string>
+    
+    <string name="network_error">네트워크 요청 오류</string>
+    
+    <string name="add_issue">이슈 추가</string>
+    <string name="new_issue">새 이슈</string>
+    <string name="issue_title">제목</string>
+    <string name="issue_description">설명</string>
+    <string name="create_issue">만들기</string>
+    <string name="star">스타</string>
+    <string name="share">공유</string>
+    <string name="branch">브랜치</string>
+    <string name="change_branch">브랜치 변경</string>
+    
+    <string name="pushed_to">에 푸시</string>
+    <string name="opened_pr_in">에서 PR 열기</string>
+    <string name="opened_issue_in">에서 이슈 열기</string>
+    <string name="starred_repo">스타</string>
+    <string name="forked">포크</string>
+    <string name="created">생성</string>
+    <string name="deleted">삭제</string>
+    <string name="released">릴리스</string>
+    <string name="commented_on">에 댓글</string>
+    <string name="commented_on_commit_in">의 커밋에 댓글</string>
+    <string name="reviewed_pr_in">에서 PR 리뷰</string>
+    <string name="commented_on_pr_in">에서 PR에 댓글</string>
+    <string name="acted_on">작업</string>
+    
+    <string name="updated_ago">%s 업데이트됨</string>
+    <string name="no_workflows">워크플로가 없습니다</string>
+    <string name="no_workflow_runs">워크플로 실행이 없습니다</string>
+    <string name="no_contributors">기여자가 없습니다</string>
+    <string name="no_commits">커밋이 없습니다</string>
+    <string name="no_issues">이슈가 없습니다</string>
+    <string name="no_pull_requests">풀 리퀘스트가 없습니다</string>
+    
+    <string name="filter">필터</string>
+    <string name="all">전체</string>
+    <string name="completed">완료됨</string>
+    <string name="running">실행 중</string>
+    <string name="queued">대기 중</string>
+    
+    <string name="include_anonymous">익명 기여자 포함</string>
+    <string name="contributors_commits">기여자 %d명, 커밋 %d건</string>
+    
+    <string name="success">성공</string>
+    <string name="failed">실패</string>
+    <string name="cancelled">취소됨</string>
+    <string name="timed_out">시간 초과</string>
+    <string name="skipped">건너뜀</string>
+    
+    <string name="just_now">방금</string>
+    <string name="minutes_ago">%d분 전</string>
+    <string name="hours_ago">%d시간 전</string>
+    <string name="days_ago">%d일 전</string>
+    
+    <string name="star_format">스타 %d</string>
+    <string name="fork_format">포크 %d</string>
+    <string name="issue_format">이슈 %d건</string>
+    
+    <string name="github_client">Android용 GitHub 클라이언트</string>
+    <string name="authenticate_github">GitHub 인증</string>
+    <string name="open_url">1. 다음 URL 열기:</string>
+    <string name="enter_code">2. 다음 코드 입력:</string>
+    <string name="waiting_auth">인증 대기 중...</string>
+    <string name="continue_without_sign_in">로그인하지 않고 계속</string>
+    <string name="explore">탐색</string>
+    
+    <string name="load_more">더 불러오기</string>
+    <string name="download">다운로드</string>
+    
+    <string name="filter_issues">이슈 필터</string>
+    <string name="filter_pull_requests">풀 리퀘스트 필터</string>
+    <string name="apply">적용</string>
+    
+    <string name="show_all_notifications">모든 알림 표시</string>
+    <string name="mark_all_read_title">모두 읽음으로 표시</string>
+    <string name="mark_all_read_message">모든 알림을 읽음으로 표시하시겠어요?</string>
+    <string name="mark_all_read">모두 읽음</string>
+    
+    <string name="recently_starred">최근 스타</string>
+    <string name="recently_updated">최근 업데이트</string>
+    <string name="full_name">전체 이름</string>
+    <string name="pushed">푸시</string>
+    
+    <string name="repos_format">리포지토리 (%d)</string>
+    
+    <string name="add_workflow_files">워크플로 파일을 .github/workflows/ 에 추가</string>
+    <string name="workflow_format">워크플로 %d개</string>
+    <string name="run_format">실행 %d회</string>
+    <string name="workflow_runs">워크플로 실행</string>
+    <string name="pinned_repositories">고정된 리포지토리</string>
+    <string name="contribution_activity">기여 활동</string>
+    <string name="unknown">알 수 없음</string>
+    <string name="made_public">%s 공개됨</string>
+    <string name="activity_in">%s 의 활동</string>
+    <string name="published_release">%s 에 릴리스 게시</string>
+    <string name="no_releases_found">릴리스가 없습니다</string>
+    <string name="no_organizations_found">조직이 없습니다</string>
+    <string name="no_repositories_found">리포지토리가 없습니다</string>
+    <string name="repository_format">리포지토리 %d개</string>
+    <string name="starred_repository_format">스타한 리포지토리 %d개</string>
+    <string name="organization_format">조직 %d개</string>
+    
+    <string name="bio">소개</string>
+    <string name="state">상태</string>
+    <string name="search_placeholder">검색...</string>
+    <string name="search_contents">콘텐츠 검색</string>
+    <string name="search_for_repos_users_issues">리포지토리, 사용자, 이슈 검색</string>
+    <string name="rate_limit_reached">요청 한도에 도달했습니다. 잠시 기다려 주세요.</string>
+    <string name="results_format">결과 %d건</string>
+    <string name="shown_format">%d건 표시</string>
+    
+    <string name="no_activity">활동이 없습니다</string>
+    <string name="follow_some_users">사용자를 팔로우하여 활동을 확인하세요</string>
+    <string name="private_repo">비공개</string>
+    <string name="fork_repo">포크</string>
+    <string name="forked_to">%s 에 포크</string>
+    <string name="organization_type">조직</string>
+    
+    <string name="staff">스태프</string>
+    <string name="anonymous">익명</string>
+    <string name="commits_count">커밋 %d건</string>
+    <string name="commits_label">커밋</string>
+    <string name="expand_body">더 보기</string>
+    <string name="collapse_body">접기</string>
+    <string name="show_all_assets">애셋 모두 보기 (%1$d개)</string>
+    <string name="assets_format">애셋 (%d)</string>
+    <string name="pre_release">프리 릴리스</string>
+    <string name="binary_file">바이너리 파일</string>
+    <string name="bytes_format">%d바이트</string>
+    <string name="branch_format">브랜치: %s</string>
+    <string name="commits_in_branch">커밋 %d건</string>
+    <string name="pushed_commits">커밋 %d건 푸시</string>
+    
+    <string name="from_branch">에서</string>
+    <string name="into_branch">에</string>
+    <string name="wants_to_merge">병합 시도</string>
+    <string name="additions">추가됨</string>
+    <string name="deletions">삭제됨</string>
+    <string name="files_changed">파일</string>
+    <string name="total_changes">합계</string>
+    
+    <string name="author">작성자</string>
+    <string name="committer">커미터</string>
+    <string name="changed_files">변경된 파일 (%d)</string>
+    
+    <string name="description">설명</string>
+    <string name="labels">레이블</string>
+    <string name="assignees">담당자</string>
+    <string name="comments_format">댓글 %d건</string>
+    <string name="opened_this_issue">이 이슈를 열았습니다</string>
+    <string name="reviews_format">리뷰 %d건</string>
+    
+    <string name="refresh">새로 고침</string>
+    <string name="sort">정렬</string>
+    <string name="show_unread_only">읽지 않은 것만</string>
+    <string name="show_all">모두 표시</string>
+    <string name="mark_all_read_button">모두 읽음</string>
+    <string name="mark_as_read">읽음으로 표시</string>
+    <string name="mark_as_done">완료로 표시</string>
+    
+    <string name="pull_request">풀 리퀘스트</string>
+    <string name="created_ref">%s 생성됨</string>
+    <string name="deleted_ref">%s 삭제됨</string>
+    <string name="merged_pr">PR #%d 병합됨</string>
+    <string name="closed_pr">PR #%d 닫힘</string>
+    <string name="opened_pr">PR #%d 열림</string>
+    <string name="reopened_pr">PR #%d 다시 열림</string>
+    <string name="updated_pr">PR #%d 업데이트됨</string>
+    <string name="reviewed_pr">PR 리뷰됨 (%s)</string>
+    <string name="commented_on_pr_review">PR 리뷰에 댓글</string>
+    
+    <string name="repos_tab">리포지토리</string>
+    <string name="starred_tab">스타</string>
+    <string name="followers_tab">팔로워</string>
+    <string name="following_tab">팔로잉</string>
+    
+    <string name="loading_more">로딩 중...</string>
+    <string name="draft_label">초안</string>
+    
+    <string name="total_filter">합계</string>
+    <string name="no_unread_notifications">읽지 않은 알림이 없습니다</string>
+    <string name="view_profile">프로필 보기</string>
+    
+    <string name="repos_count">리포지토리 (%d)</string>
+</resources>

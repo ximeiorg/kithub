@@ -34,6 +34,7 @@
     
     <string name="back">返回</string>
     <string name="retry">重试</string>
+    <string name="error">错误</string>
     <string name="cancel">取消</string>
     <string name="done">完成</string>
     <string name="close">关闭</string>
@@ -53,6 +54,10 @@
     
     <string name="english">English</string>
     <string name="chinese">中文</string>
+    <string name="chinese_traditional_hk">繁體中文（香港）</string>
+    <string name="chinese_traditional_tw">繁體中文（臺灣）</string>
+    <string name="japanese">日本語</string>
+    <string name="korean">한국어</string>
     
     <string name="code_options">代码选项</string>
     <string name="code_options_subtitle">行号、自动换行、主题</string>
@@ -92,6 +97,10 @@
     <string name="network_error">网络请求错误</string>
     
     <string name="add_issue">新建议题</string>
+    <string name="new_issue">新建 Issue</string>
+    <string name="issue_title">标题</string>
+    <string name="issue_description">描述</string>
+    <string name="create_issue">创建</string>
     <string name="star">星标</string>
     <string name="share">分享</string>
     <string name="branch">分支</string>

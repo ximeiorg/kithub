@@ -63,6 +63,8 @@ object Strings {
     
     fun getRetry(context: Context): String = context.getString(R.string.retry)
     
+    fun getError(context: Context): String = context.getString(R.string.error)
+    
     fun getLanguage(context: Context): String = context.getString(R.string.language)
     
     fun getLicense(context: Context): String = context.getString(R.string.license)
@@ -151,6 +153,22 @@ object Strings {
     fun getNetworkError(context: Context): String = context.getString(R.string.network_error)
     
     fun getAddIssue(context: Context): String = context.getString(R.string.add_issue)
+    
+    fun getNewIssue(context: Context): String = context.getString(R.string.new_issue)
+    
+    fun getIssueTitle(context: Context): String = context.getString(R.string.issue_title)
+    
+    fun getIssueDescription(context: Context): String = context.getString(R.string.issue_description)
+    
+    fun getCreateIssue(context: Context): String = context.getString(R.string.create_issue)
+    
+    fun getChineseTraditionalHK(context: Context): String = context.getString(R.string.chinese_traditional_hk)
+    
+    fun getChineseTraditionalTW(context: Context): String = context.getString(R.string.chinese_traditional_tw)
+    
+    fun getJapanese(context: Context): String = context.getString(R.string.japanese)
+    
+    fun getKorean(context: Context): String = context.getString(R.string.korean)
     
     fun getStar(context: Context): String = context.getString(R.string.star)
     

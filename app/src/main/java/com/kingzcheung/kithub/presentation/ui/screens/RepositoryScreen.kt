@@ -1,6 +1,7 @@
 package com.kingzcheung.kithub.presentation.ui.screens
 
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -30,6 +31,7 @@ import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.Branch
 import com.kingzcheung.kithub.presentation.ui.components.*
 import com.kingzcheung.kithub.presentation.viewmodel.RepositoryViewModel
+import com.kingzcheung.kithub.util.UiEvent
 import com.kyant.backdrop.backdrops.layerBackdrop
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -47,12 +49,24 @@ fun RepositoryScreen(
     onNavigateToContributors: () -> Unit = {},
     onNavigateToReleases: () -> Unit = {},
     onNavigateToUser: (String) -> Unit = {},
+    onNavigateToIssue: (Int) -> Unit = {},
     viewModel: RepositoryViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     var showBranchSelector by remember { mutableStateOf(false) }
+    var showNewIssueDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val strings = LocalStrings.current
+    
+    // 新建 Issue 成功 → 关闭弹窗并跳到详情页
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            if (event is UiEvent.IssueCreated) {
+                showNewIssueDialog = false
+                onNavigateToIssue(event.number)
+            }
+        }
+    }
     
     // 沉浸式顶栏：页面内容整幅铺到状态栏下，滚动时从栏下钻过，栏面按滚动渐显渐变模糊
     val listState = rememberLazyListState()
@@ -347,7 +361,7 @@ item {
             },
             actions = {
                 if (state.repository != null) {
-                    IconButton(onClick = { /* TODO: Add new issue */ }) {
+                    IconButton(onClick = { showNewIssueDialog = true }) {
                         Icon(Icons.Default.Add, contentDescription = strings.getAddIssue(context))
                     }
                     IconButton(onClick = { viewModel.toggleStar() }) {
@@ -357,11 +371,29 @@ item {
                             tint = if (state.isStarred) Color(0xFFFFA726) else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    IconButton(onClick = { /* TODO: Share */ }) {
+                    IconButton(onClick = {
+                        state.repository?.let { repo ->
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, repo.fullName)
+                                putExtra(Intent.EXTRA_TEXT, repo.htmlUrl)
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, strings.getShare(context)))
+                        }
+                    }) {
                         Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
                     }
                 }
             }
+        )
+    }
+    
+    if (showNewIssueDialog) {
+        NewIssueDialog(
+            creating = state.creatingIssue,
+            error = state.createIssueError,
+            onDismiss = { showNewIssueDialog = false },
+            onSubmit = { title, body -> viewModel.createIssue(title, body) }
         )
     }
     
@@ -532,6 +564,73 @@ fun BranchSelectorDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(strings.getClose(context))
+            }
+        }
+    )
+}
+/** 新建 Issue 弹窗：标题必填，描述可选；失败时在弹窗内显示错误 */
+@Composable
+private fun NewIssueDialog(
+    creating: Boolean,
+    error: String?,
+    onDismiss: () -> Unit,
+    onSubmit: (String, String) -> Unit
+) {
+    var title by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val strings = LocalStrings.current
+
+    AlertDialog(
+        onDismissRequest = { if (!creating) onDismiss() },
+        title = { Text(strings.getNewIssue(context)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text(strings.getIssueTitle(context)) },
+                    singleLine = true,
+                    enabled = !creating,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = body,
+                    onValueChange = { body = it },
+                    label = { Text(strings.getIssueDescription(context)) },
+                    minLines = 4,
+                    maxLines = 10,
+                    enabled = !creating,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                error?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onSubmit(title, body) },
+                enabled = !creating && title.isNotBlank()
+            ) {
+                if (creating) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Text(strings.getCreateIssue(context))
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !creating) {
+                Text(strings.getCancel(context))
             }
         }
     )

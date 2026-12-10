@@ -17,16 +17,24 @@ object LocaleHelper {
         return when (language) {
             AppLanguage.ENGLISH -> Locale.ENGLISH
             AppLanguage.CHINESE -> Locale.CHINESE
+            AppLanguage.CHINESE_TRADITIONAL_HK -> Locale("zh", "HK")
+            AppLanguage.CHINESE_TRADITIONAL_TW -> Locale("zh", "TW")
+            AppLanguage.JAPANESE -> Locale.JAPANESE
+            AppLanguage.KOREAN -> Locale.KOREAN
             AppLanguage.SYSTEM -> getSystemLocale()
         }
     }
     
     private fun getSystemLocale(): Locale {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            Locale.getDefault()
-        } else {
-            @Suppress("DEPRECATION")
-            Locale.getDefault()
+        val system = Locale.getDefault()
+        // Android 17 实机测试：带地区/文字的 zh 变体（zh_HK、zh_TW、zh_Hant）
+        // 无法匹配 values-zh 资源，只有裸 zh 能匹配，这里统一归一。
+        // 繁体按地区分流：HK → zh_HK，其余 Hant/MO 等 → zh_TW。
+        return when {
+            system.language != "zh" -> system
+            system.country == "HK" -> Locale("zh", "HK")
+            system.script == "Hant" || system.country in setOf("TW", "MO", "Hant") -> Locale("zh", "TW")
+            else -> Locale.CHINESE
         }
     }
     

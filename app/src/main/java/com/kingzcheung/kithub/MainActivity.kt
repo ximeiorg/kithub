@@ -46,7 +46,9 @@ import com.kingzcheung.kithub.util.LocaleHelper
 import com.kingzcheung.kithub.util.Strings
 import com.kingzcheung.kithub.util.UiEvent
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -58,9 +60,10 @@ class MainActivity : ComponentActivity() {
     private var currentLanguage: AppLanguage = AppLanguage.SYSTEM
     
     override fun attachBaseContext(newBase: Context) {
-        val prefs = newBase.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-        val langOrdinal = prefs.getInt("app_language", AppLanguage.SYSTEM.ordinal)
-        val language = AppLanguage.values().getOrElse(langOrdinal) { AppLanguage.SYSTEM }
+        // 语言偏好存在 DataStore（设置页写入），这里同步读首次值用于包装上下文
+        val language = runBlocking {
+            SettingsStore(newBase.applicationContext).appLanguage.first()
+        }
         currentLanguage = language
         val context = LocaleHelper.wrapContext(newBase, language)
         super.attachBaseContext(context)
@@ -115,6 +118,8 @@ fun KithubApp() {
                             duration = SnackbarDuration.Short
                         )
                     }
+                    
+                    is UiEvent.IssueCreated -> { /* 由各页面自己的 events 通道处理 */ }
                 }
             }
         }
@@ -236,6 +241,9 @@ fun KithubApp() {
                             onNavigateToReleases = { navController.navigate("releases/$owner/$repo") },
                             onNavigateToUser = { username ->
                                 navController.navigate("user/$username")
+                            },
+                            onNavigateToIssue = { number ->
+                                navController.navigate("issue/$owner/$repo/$number")
                             }
                         )
                     }
