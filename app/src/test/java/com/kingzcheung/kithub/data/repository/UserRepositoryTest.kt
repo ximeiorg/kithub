@@ -80,13 +80,14 @@ class UserRepositoryTest {
             ),
             description = "Test repo",
             htmlUrl = "https://github.com/testuser/testrepo",
+            url = "https://api.github.com/repos/testuser/testrepo",
             stargazersCount = 50,
             forksCount = 10,
             openIssuesCount = 5,
             language = "Kotlin",
             defaultBranch = "main",
             license = null,
-            isPrivate = false
+            private = false
         )
         
         coEvery { api.getUserRepos("testuser", 1) } returns listOf(mockRepoDto)

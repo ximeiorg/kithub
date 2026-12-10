@@ -71,17 +71,19 @@ class HomeViewModelTest {
                 id = 1,
                 login = "testuser",
                 avatarUrl = "https://example.com/avatar.png",
+                htmlUrl = "https://github.com/testuser",
                 type = "User"
             ),
             description = "Test repo",
             htmlUrl = "https://github.com/testuser/testrepo",
+            url = "https://api.github.com/repos/testuser/testrepo",
             stargazersCount = 50,
             forksCount = 10,
             openIssuesCount = 5,
             language = "Kotlin",
             defaultBranch = "main",
             license = null,
-            isPrivate = false
+            private = false
         )
         
         val mockEvent = com.kingzcheung.kithub.domain.model.Event(
@@ -91,6 +93,7 @@ class HomeViewModelTest {
                 id = 1,
                 login = "testuser",
                 avatarUrl = "https://example.com/avatar.png",
+                htmlUrl = "https://github.com/testuser",
                 type = "User"
             ),
             repo = com.kingzcheung.kithub.domain.model.EventRepo(
@@ -105,6 +108,7 @@ class HomeViewModelTest {
             id = 2,
             login = "testorg",
             avatarUrl = "https://example.com/org.png",
+            htmlUrl = "https://github.com/testorg",
             type = "Organization"
         )
         

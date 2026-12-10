@@ -37,13 +37,14 @@ class RepositoryRepositoryTest {
             ),
             description = "Test repository",
             htmlUrl = "https://github.com/testuser/testrepo",
+            url = "https://api.github.com/repos/testuser/testrepo",
             stargazersCount = 100,
             forksCount = 20,
             openIssuesCount = 10,
             language = "Kotlin",
             defaultBranch = "main",
             license = null,
-            isPrivate = false
+            private = false
         )
         
         coEvery { api.getRepository("testuser", "testrepo") } returns mockRepoDto

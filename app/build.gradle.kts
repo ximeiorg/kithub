@@ -25,6 +25,11 @@ android {
         }
     }
 
+    // JVM 单测中未 mock 的 Android 框架方法（如 android.util.Log）返回默认值而非抛异常
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -91,6 +96,7 @@ dependencies {
     implementation(libs.markwon.html)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlin.test)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("io.mockk:mockk:1.13.10")
     testImplementation("app.cash.turbine:turbine:1.0.0")
