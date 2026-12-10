@@ -30,9 +30,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.kingzcheung.kithub.LocalStrings
-import com.kingzcheung.kithub.presentation.ui.components.glassBar
-import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
-import com.kyant.backdrop.backdrops.layerBackdrop
 
 sealed class BottomNavItem(
     val route: String,
@@ -66,16 +63,12 @@ fun MainScreen(
     
     val shouldShowBottomBar = currentRoute in navItems.map { it.route }
     
-    // 只记录导航内容；玻璃底栏在录制层之外采样，避免自引用循环
-    val navBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
-    
     Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = BottomNavItem.Home.route,
             modifier = Modifier
                 .fillMaxSize()
-                .layerBackdrop(navBackdrop)
         ) {
             composable(BottomNavItem.Home.route) {
                 HomeScreen(
@@ -146,7 +139,7 @@ fun MainScreen(
             }
         }
 
-        // 液态玻璃悬浮底栏：内容在条下方滚动，产生折射/模糊效果
+        // 底部导航栏：全透明表面，图标/指示器直接浮在内容上
         if (shouldShowBottomBar) {
             Box(
                 modifier = Modifier
@@ -158,7 +151,6 @@ fun MainScreen(
                 BottomNavigationBar(
                     items = navItems,
                     currentRoute = currentRoute,
-                    backdrop = navBackdrop,
                     onItemClick = { item ->
                         if (currentRoute != item.route) {
                             navController.navigate(item.route) {
@@ -180,7 +172,6 @@ fun MainScreen(
 fun BottomNavigationBar(
     items: List<BottomNavItem>,
     currentRoute: String?,
-    backdrop: com.kyant.backdrop.Backdrop?,
     onItemClick: (BottomNavItem) -> Unit
 ) {
     val context = LocalContext.current
@@ -190,12 +181,6 @@ fun BottomNavigationBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(72.dp)
-            .glassBar(
-                backdrop = backdrop,
-                shape = { RoundedCornerShape(28.dp) },
-                tint = MaterialTheme.colorScheme.surface,
-                tintAlpha = 0.55f
-            )
     ) {
         Row(
             modifier = Modifier

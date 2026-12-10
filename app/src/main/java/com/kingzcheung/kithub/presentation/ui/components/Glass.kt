@@ -45,7 +45,7 @@ fun rememberGlassLayerBackdrop(backgroundColor: Color): LayerBackdrop =
  * @param tint 玻璃表面颜色（一般用 surface，自动适配深浅色主题）
  * @param tintAlpha 表面不透明度，越高越可读
  * @param lensEnabled 是否启用折射；顶栏（圆角为 0）应关闭
- * @param gradientSurface 顶栏表面用垂直渐变：顶部（状态栏处）不透明、向下渐隐（整体仍有模糊）
+ * @param gradientSurface 顶栏表面用垂直渐变：顶部（状态栏处）不透明、向下全透明（整体仍有模糊）
  */
 @Composable
 fun Modifier.glassBar(
@@ -78,12 +78,12 @@ fun Modifier.glassBar(
         },
         onDrawSurface = {
             if (gradientSurface) {
-                // 顶栏：顶部不透明、向下渐隐，保证状态栏/标题可读
+                // 顶栏：顶部不透明、向下全透明，保证状态栏/标题可读
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
                             tint.copy(alpha = (tintAlpha + 0.2f).coerceAtMost(1f)),
-                            tint.copy(alpha = tintAlpha * 0.3f)
+                            Color.Transparent
                         )
                     )
                 )
