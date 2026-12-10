@@ -14,13 +14,13 @@ Kotlin + Jetpack Compose で書かれた GitHub クライアント。リポジ�
 | --- | --- |
 | ![](screenshots/readme.png) | ![](screenshots/issues.png) |
 
-| Actions | 貢献者 |
+| Actions | Pull Request |
 | --- | --- |
-| ![](screenshots/workflows.png) | ![](screenshots/contributors.png) |
+| ![](screenshots/workflows.png) | ![](screenshots/pull_requests.png) |
 
-| コード | テーマカラー |
+| テーマカラー | 言語選択 |
 | --- | --- |
-| ![](screenshots/code.png) | ![](screenshots/theme.png) |
+| ![](screenshots/theme.png) | ![](screenshots/language.png) |
 
 ## 機能
 

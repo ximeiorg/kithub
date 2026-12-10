@@ -14,13 +14,13 @@ A GitHub client built with Kotlin and Jetpack Compose. Browse repositories, trac
 | --- | --- |
 | ![](screenshots/readme.png) | ![](screenshots/issues.png) |
 
-| Actions | Contributors |
+| Actions | Pull requests |
 | --- | --- |
-| ![](screenshots/workflows.png) | ![](screenshots/contributors.png) |
+| ![](screenshots/workflows.png) | ![](screenshots/pull_requests.png) |
 
-| Code | Theme colors |
+| Theme colors | Language selection |
 | --- | --- |
-| ![](screenshots/code.png) | ![](screenshots/theme.png) |
+| ![](screenshots/theme.png) | ![](screenshots/language.png) |
 
 ## Features
 

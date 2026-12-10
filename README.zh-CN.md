@@ -14,13 +14,13 @@
 | --- | --- |
 | ![](screenshots/readme.png) | ![](screenshots/issues.png) |
 
-| Actions | 贡献者 |
+| Actions | Pull Requests |
 | --- | --- |
-| ![](screenshots/workflows.png) | ![](screenshots/contributors.png) |
+| ![](screenshots/workflows.png) | ![](screenshots/pull_requests.png) |
 
-| 代码 | 主题颜色 |
+| 主题颜色 | 语言选择 |
 | --- | --- |
-| ![](screenshots/code.png) | ![](screenshots/theme.png) |
+| ![](screenshots/theme.png) | ![](screenshots/language.png) |
 
 ## 功能
 

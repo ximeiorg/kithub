@@ -14,13 +14,13 @@ Kotlin + Jetpack Compose로 작성된 GitHub 클라이언트입니다. 저장소
 | --- | --- |
 | ![](screenshots/readme.png) | ![](screenshots/issues.png) |
 
-| Actions | 기여자 |
+| Actions | Pull Request |
 | --- | --- |
-| ![](screenshots/workflows.png) | ![](screenshots/contributors.png) |
+| ![](screenshots/workflows.png) | ![](screenshots/pull_requests.png) |
 
-| 코드 | 테마 색상 |
+| 테마 색상 | 언어 선택 |
 | --- | --- |
-| ![](screenshots/code.png) | ![](screenshots/theme.png) |
+| ![](screenshots/theme.png) | ![](screenshots/language.png) |
 
 ## 기능
 
