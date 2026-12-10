@@ -299,7 +299,8 @@ fun KithubApp() {
                         WorkflowsListScreen(
                             onNavigateToWorkflowRuns = { workflowId ->
                                 navController.navigate("workflow_runs/$owner/$repo/$workflowId")
-                            }
+                            },
+                            onNavigateBack = { navController.navigateUp() }
                         )
                     }
                     
@@ -337,7 +338,9 @@ fun KithubApp() {
                             navArgument("workflowId") { type = NavType.StringType }
                         )
                     ) {
-                        WorkflowRunsListScreen()
+                        WorkflowRunsListScreen(
+                            onNavigateBack = { navController.navigateUp() }
+                        )
                     }
                     
                     composable(

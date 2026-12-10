@@ -111,6 +111,7 @@
     <string name="commented_on_pr_in">commented on PR in</string>
     <string name="acted_on">acted on</string>
     
+    <string name="updated_ago">Updated %s</string>
     <string name="no_workflows">No workflows found</string>
     <string name="no_workflow_runs">No workflow runs found</string>
     <string name="no_contributors">No contributors found</string>

@@ -111,6 +111,7 @@
     <string name="commented_on_pr_in">评论了合并请求于</string>
     <string name="acted_on">操作了</string>
     
+    <string name="updated_ago">更新于 %s</string>
     <string name="no_workflows">没有找到工作流</string>
     <string name="no_workflow_runs">没有找到工作流运行</string>
     <string name="no_contributors">没有找到贡献者</string>

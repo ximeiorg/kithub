@@ -237,6 +237,8 @@ object Strings {
     fun getRunFormat(context: Context, count: Int): String = context.getString(R.string.run_format, count)
     
     fun getWorkflowRuns(context: Context): String = context.getString(R.string.workflow_runs)
+
+    fun getUpdatedAgo(context: Context, relativeTime: String): String = context.getString(R.string.updated_ago, relativeTime)
     
     fun getPinnedRepositories(context: Context): String = context.getString(R.string.pinned_repositories)
     

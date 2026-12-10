@@ -5,7 +5,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +26,7 @@ import com.kingzcheung.kithub.presentation.viewmodel.WorkflowRunsListViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WorkflowRunsListScreen(
+    onNavigateBack: () -> Unit = {},
     viewModel: WorkflowRunsListViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -39,6 +43,11 @@ fun WorkflowRunsListScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     ) 
+                },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                    }
                 },
                 actions = {
                     IconButton(onClick = { showFilterMenu = true }) {
@@ -200,7 +209,6 @@ fun WorkflowRunCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
         )
@@ -237,7 +245,8 @@ fun WorkflowRunCard(
                     Text(
                         text = run.displayTitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 2
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     
                     Spacer(modifier = Modifier.height(8.dp))
@@ -247,24 +256,43 @@ fun WorkflowRunCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
                         ) {
                             Text(
                                 text = run.event,
                                 style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
                         
-                        Text(
-                            text = run.headBranch,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        // 分支胶囊：带 git 分支图标（同 GitHub）
+                        Surface(
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.AltRoute,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(12.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = run.headBranch,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
                 
+                Spacer(modifier = Modifier.width(8.dp))
                 ConclusionBadge(
                     conclusion = run.conclusion,
                     status = run.status,
@@ -277,37 +305,85 @@ fun WorkflowRunCard(
             
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 run.triggeringActor?.let { actor ->
                     Icon(
-                        Icons.Default.Person,
+                        Icons.Outlined.Person,
                         contentDescription = "Triggered by",
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
                     Text(
                         text = actor.login,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    
                     Spacer(modifier = Modifier.width(16.dp))
                 }
                 
                 Icon(
-                    Icons.Default.Schedule,
+                    Icons.Outlined.Schedule,
                     contentDescription = "Created",
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    modifier = Modifier.size(14.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
                 Text(
                     text = formatRelativeTime(run.createdAt),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                
+                // 已完成的运行显示耗时（同 GitHub）
+                val duration = formatRunDuration(run)
+                if (duration != null) {
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Icon(
+                        Icons.Outlined.HourglassEmpty,
+                        contentDescription = "Duration",
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = duration,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
+    }
+}
+
+/** 运行耗时：runStartedAt → updatedAt，未完成或解析失败返回 null */
+fun formatRunDuration(run: WorkflowRun): String? {
+    if (run.status != WorkflowRunStatus.COMPLETED || run.runStartedAt.isEmpty()) return null
+    val formats = listOf(
+        "yyyy-MM-dd'T'HH:mm:ss'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+        "yyyy-MM-dd'T'HH:mm:ssXXX",
+        "yyyy-MM-dd'T'HH:mm:ss.SSSXXX"
+    )
+    fun parse(s: String): Long? {
+        for (f in formats) {
+            try {
+                return java.text.SimpleDateFormat(f, java.util.Locale.getDefault()).parse(s)?.time
+            } catch (_: Exception) {
+            }
+        }
+        return null
+    }
+    val start = parse(run.runStartedAt) ?: return null
+    val end = parse(run.updatedAt) ?: return null
+    val seconds = ((end - start) / 1000).coerceAtLeast(0)
+    if (seconds == 0L) return null
+    val hours = seconds / 3600
+    val minutes = (seconds % 3600) / 60
+    val secs = seconds % 60
+    return when {
+        hours > 0 -> "${hours}h ${minutes}m"
+        minutes > 0 -> "${minutes}m ${secs}s"
+        else -> "${secs}s"
     }
 }
 
@@ -317,22 +393,24 @@ fun StatusIcon(
     conclusion: WorkflowRunConclusion?,
     modifier: Modifier = Modifier
 ) {
+    // 同 GitHub 的语义色：成功绿、失败红、进行中黄、取消/跳过灰（亮/暗两套）
+    val dark = isSystemInDarkTheme()
     val (icon, color) = when {
-        status == WorkflowRunStatus.IN_PROGRESS -> 
-            Icons.Default.PlayCircleFilled to MaterialTheme.colorScheme.primary
-        status == WorkflowRunStatus.QUEUED -> 
+        status == WorkflowRunStatus.IN_PROGRESS ->
+            Icons.Default.PlayCircleFilled to if (dark) Color(0xFFD29922) else Color(0xFFBF8700)
+        status == WorkflowRunStatus.QUEUED ->
             Icons.Default.Schedule to MaterialTheme.colorScheme.onSurfaceVariant
-        conclusion == WorkflowRunConclusion.SUCCESS -> 
-            Icons.Default.CheckCircle to MaterialTheme.colorScheme.primary
-        conclusion == WorkflowRunConclusion.FAILURE -> 
-            Icons.Default.Error to MaterialTheme.colorScheme.error
-        conclusion == WorkflowRunConclusion.CANCELLED -> 
+        status == WorkflowRunStatus.WAITING || status == WorkflowRunStatus.PENDING || status == WorkflowRunStatus.REQUESTED ->
+            Icons.Default.HourglassEmpty to MaterialTheme.colorScheme.onSurfaceVariant
+        conclusion == WorkflowRunConclusion.SUCCESS ->
+            Icons.Default.CheckCircle to if (dark) Color(0xFF3FB950) else Color(0xFF2EA043)
+        conclusion == WorkflowRunConclusion.FAILURE || conclusion == WorkflowRunConclusion.TIMED_OUT ->
+            Icons.Default.Error to if (dark) Color(0xFFF85149) else Color(0xFFCF222E)
+        conclusion == WorkflowRunConclusion.CANCELLED ->
             Icons.Default.Cancel to MaterialTheme.colorScheme.onSurfaceVariant
-        conclusion == WorkflowRunConclusion.TIMED_OUT -> 
-            Icons.Default.Timer to MaterialTheme.colorScheme.error
-        conclusion == WorkflowRunConclusion.SKIPPED -> 
+        conclusion == WorkflowRunConclusion.SKIPPED ->
             Icons.Default.SkipNext to MaterialTheme.colorScheme.onSurfaceVariant
-        else -> 
+        else ->
             Icons.Default.Circle to MaterialTheme.colorScheme.onSurfaceVariant
     }
     
@@ -351,22 +429,33 @@ fun ConclusionBadge(
     strings: com.kingzcheung.kithub.util.Strings,
     context: android.content.Context
 ) {
+    val dark = isSystemInDarkTheme()
     val (text, backgroundColor, textColor) = when {
-        status == WorkflowRunStatus.IN_PROGRESS -> 
-            Triple(strings.getRunningFilter(context), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-        status == WorkflowRunStatus.QUEUED -> 
+        status == WorkflowRunStatus.IN_PROGRESS ->
+            Triple(strings.getRunningFilter(context),
+                if (dark) Color(0xFF34290E) else Color(0xFFFFF1CC),
+                if (dark) Color(0xFFD29922) else Color(0xFFBF8700))
+        status == WorkflowRunStatus.QUEUED ->
             Triple(strings.getQueuedFilter(context), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
-        conclusion == WorkflowRunConclusion.SUCCESS -> 
-            Triple(context.getString(com.kingzcheung.kithub.R.string.success), MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f), MaterialTheme.colorScheme.primary)
-        conclusion == WorkflowRunConclusion.FAILURE -> 
-            Triple(context.getString(com.kingzcheung.kithub.R.string.failed), MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f), MaterialTheme.colorScheme.error)
-        conclusion == WorkflowRunConclusion.CANCELLED -> 
+        status == WorkflowRunStatus.WAITING || status == WorkflowRunStatus.PENDING || status == WorkflowRunStatus.REQUESTED ->
+            Triple(strings.getQueuedFilter(context), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
+        conclusion == WorkflowRunConclusion.SUCCESS ->
+            Triple(context.getString(com.kingzcheung.kithub.R.string.success),
+                if (dark) Color(0xFF12261E) else Color(0xFFDCF2E2),
+                if (dark) Color(0xFF3FB950) else Color(0xFF1A7F37))
+        conclusion == WorkflowRunConclusion.FAILURE ->
+            Triple(context.getString(com.kingzcheung.kithub.R.string.failed),
+                if (dark) Color(0xFF31161A) else Color(0xFFFFE3E3),
+                if (dark) Color(0xFFF85149) else Color(0xFFD1242F))
+        conclusion == WorkflowRunConclusion.CANCELLED ->
             Triple(context.getString(com.kingzcheung.kithub.R.string.cancelled), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
-        conclusion == WorkflowRunConclusion.TIMED_OUT -> 
-            Triple(context.getString(com.kingzcheung.kithub.R.string.timed_out), MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f), MaterialTheme.colorScheme.error)
-        conclusion == WorkflowRunConclusion.SKIPPED -> 
+        conclusion == WorkflowRunConclusion.TIMED_OUT ->
+            Triple(context.getString(com.kingzcheung.kithub.R.string.timed_out),
+                if (dark) Color(0xFF31161A) else Color(0xFFFFE3E3),
+                if (dark) Color(0xFFF85149) else Color(0xFFD1242F))
+        conclusion == WorkflowRunConclusion.SKIPPED ->
             Triple(context.getString(com.kingzcheung.kithub.R.string.skipped), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
-        else -> 
+        else ->
             Triple(strings.getUnknown(context), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
     }
     

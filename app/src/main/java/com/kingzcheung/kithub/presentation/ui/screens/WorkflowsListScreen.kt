@@ -1,8 +1,10 @@
 package com.kingzcheung.kithub.presentation.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -10,8 +12,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kingzcheung.kithub.LocalStrings
@@ -23,6 +27,7 @@ import com.kingzcheung.kithub.presentation.viewmodel.WorkflowsListViewModel
 @Composable
 fun WorkflowsListScreen(
     onNavigateToWorkflowRuns: (String) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
     viewModel: WorkflowsListViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -33,6 +38,11 @@ fun WorkflowsListScreen(
         topBar = {
             TopAppBar(
                 title = { Text(strings.getActions(context)) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                    }
+                },
                 actions = {
                     IconButton(onClick = { viewModel.refresh() }) {
                         Icon(Icons.Default.Refresh, contentDescription = strings.getRefresh(context))
@@ -136,9 +146,10 @@ fun WorkflowCard(
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val isActive = workflow.state == WorkflowState.ACTIVE
     Card(
         modifier = modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         onClick = onClick,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -149,117 +160,86 @@ fun WorkflowCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                // 状态图标容器：同仓库菜单项的圆角色块风格
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (isActive) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = when (workflow.state) {
-                            WorkflowState.ACTIVE -> Icons.Default.PlayArrow
-                            WorkflowState.DISABLED, WorkflowState.DISABLED_MANUALLY -> Icons.Default.PlayDisabled
-                        },
+                        imageVector = if (isActive) Icons.Default.PlayArrow else Icons.Default.PlayDisabled,
                         contentDescription = "Workflow state",
-                        tint = when (workflow.state) {
-                            WorkflowState.ACTIVE -> MaterialTheme.colorScheme.primary
-                            WorkflowState.DISABLED, WorkflowState.DISABLED_MANUALLY -> MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.size(32.dp)
+                        tint = if (isActive) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp)
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = workflow.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = workflow.path,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
-                
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = when (workflow.state) {
-                        WorkflowState.ACTIVE -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                        WorkflowState.DISABLED, WorkflowState.DISABLED_MANUALLY -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    }
-                ) {
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = workflow.state.name.lowercase().replace("_", " "),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        color = when (workflow.state) {
-                            WorkflowState.ACTIVE -> MaterialTheme.colorScheme.primary
-                            WorkflowState.DISABLED, WorkflowState.DISABLED_MANUALLY -> MaterialTheme.colorScheme.onSurfaceVariant
-                        }
+                        text = workflow.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = workflow.path,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
+                StateChip(isActive = isActive)
             }
             
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    Icons.Outlined.Schedule,
-                    contentDescription = "Created",
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-                Text(
-                    text = formatDate(workflow.createdAt),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-                
-                Spacer(modifier = Modifier.width(16.dp))
-                
-                Icon(
-                    Icons.Outlined.Update,
-                    contentDescription = "Updated",
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-                Text(
-                    text = formatDate(workflow.updatedAt),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
+            if (workflow.updatedAt.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Outlined.Schedule,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = com.kingzcheung.kithub.util.Strings.getUpdatedAgo(
+                            context, formatRelativeTime(workflow.updatedAt)
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
 }
 
-fun formatDate(dateString: String): String {
-    return try {
-        val inputFormats = listOf(
-            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
-            "yyyy-MM-dd'T'HH:mm:ss'Z'",
-            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-            "yyyy-MM-dd'T'HH:mm:ssXXX"
+@Composable
+private fun StateChip(isActive: Boolean) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+        else MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Text(
+            text = if (isActive) "Active" else "Disabled",
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            color = if (isActive) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant
         )
-        
-        for (format in inputFormats) {
-            try {
-                val sdf = java.text.SimpleDateFormat(format, java.util.Locale.getDefault())
-                val date = sdf.parse(dateString)
-                val outputSdf = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault())
-                return outputSdf.format(date ?: return dateString)
-            } catch (e: Exception) {
-                continue
-            }
-        }
-        
-        dateString.substring(0, 10)
-    } catch (e: Exception) {
-        dateString.substring(0, 10.coerceAtMost(dateString.length))
     }
 }
