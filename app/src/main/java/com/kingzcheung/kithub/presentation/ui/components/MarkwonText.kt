@@ -27,7 +27,10 @@ fun MarkwonText(
     owner: String,
     repo: String,
     branch: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    maxLines: Int? = null,
+    hPadPx: Int = 32,
+    vPadPx: Int = 24
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
@@ -47,7 +50,7 @@ fun MarkwonText(
     AndroidView(
         factory = { ctx ->
             TextView(ctx).apply {
-                setPadding(32, 24, 32, 24)
+                setPadding(hPadPx, vPadPx, hPadPx, vPadPx)
                 textSize = 14f
                 setTextColor(textColor)
                 setLineSpacing(6f, 1.15f)
@@ -56,6 +59,15 @@ fun MarkwonText(
         },
         update = { textView ->
             markwon.setMarkdown(textView, processedMarkdown)
+            if (maxLines != null) {
+                textView.ellipsize = android.text.TextUtils.TruncateAt.END
+                textView.maxLines = maxLines
+                // setLines 强制重设可见行数：修复 setMaxLines(MAX) 后再改小不生效的 quirk
+                textView.setLines(maxLines)
+            } else {
+                textView.ellipsize = null
+                textView.maxLines = Int.MAX_VALUE
+            }
         },
         modifier = modifier.fillMaxWidth()
     )

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +27,7 @@ import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.Release
 import com.kingzcheung.kithub.domain.model.ReleaseAsset
 import com.kingzcheung.kithub.presentation.ui.components.ImmersiveTopBar
+import com.kingzcheung.kithub.presentation.ui.components.MarkwonText
 import com.kingzcheung.kithub.presentation.ui.components.UserAvatar
 import com.kingzcheung.kithub.presentation.ui.components.formatRelativeTime
 import com.kingzcheung.kithub.presentation.ui.components.formatFileSize
@@ -100,7 +102,13 @@ fun ReleasesListScreen(
                     items = state.releases,
                     key = { it.id }
                 ) { release ->
-                    ReleaseCard(release = release, strings = strings, context = context)
+                    ReleaseCard(
+                        release = release,
+                        owner = state.owner,
+                        repo = state.repo,
+                        strings = strings,
+                        context = context
+                    )
                 }
                 
                 if (state.hasMore) {
@@ -146,10 +154,15 @@ fun ReleasesListScreen(
 @Composable
 fun ReleaseCard(
     release: Release,
+    owner: String,
+    repo: String,
     modifier: Modifier = Modifier,
     strings: com.kingzcheung.kithub.util.Strings,
     context: android.content.Context
 ) {
+    var bodyExpanded by rememberSaveable(release.id) { mutableStateOf(false) }
+    var assetsExpanded by rememberSaveable(release.id) { mutableStateOf(false) }
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -239,13 +252,29 @@ fun ReleaseCard(
             
             if (!release.body.isNullOrEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = release.body.take(200).let { if (release.body.length > 200) "$it..." else it },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
+                // 正文按 Markdown 渲染，长文默认折叠到 8 行
+                val isLongBody = release.body.length > 400 || release.body.count { it == '\n' } >= 8
+                MarkwonText(
+                    markdown = release.body,
+                    owner = owner,
+                    repo = repo,
+                    branch = release.targetCommitish.ifBlank { "main" },
+                    maxLines = if (bodyExpanded || !isLongBody) null else 8,
+                    hPadPx = 0,
+                    vPadPx = 0
                 )
+                if (isLongBody) {
+                    TextButton(
+                        onClick = { bodyExpanded = !bodyExpanded },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                        modifier = Modifier.height(32.dp)
+                    ) {
+                        Text(
+                            text = if (bodyExpanded) strings.getCollapseBody(context) else strings.getExpandBody(context),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
             }
             
             if (release.assets.isNotEmpty()) {
@@ -256,17 +285,33 @@ fun ReleaseCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(8.dp))
+                val collapsed = release.assets.size > COLLAPSED_ASSET_COUNT && !assetsExpanded
+                val visibleAssets = if (collapsed) release.assets.take(COLLAPSED_ASSET_COUNT) else release.assets
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    release.assets.forEach { asset ->
+                    visibleAssets.forEach { asset ->
                         AssetItem(asset = asset)
+                    }
+                }
+                if (collapsed) {
+                    TextButton(
+                        onClick = { assetsExpanded = true },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                        modifier = Modifier.height(32.dp)
+                    ) {
+                        Text(
+                            text = strings.getShowAllAssets(context, release.assets.size),
+                            style = MaterialTheme.typography.labelMedium
+                        )
                     }
                 }
             }
             
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(4.dp))
         }
     }
 }
+
+private const val COLLAPSED_ASSET_COUNT = 6
 
 @Composable
 fun AssetItem(
@@ -288,16 +333,16 @@ fun AssetItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Default.AttachFile,
-                contentDescription = "Asset",
-                modifier = Modifier.size(16.dp),
+                imageVector = assetIconFor(asset.name),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(10.dp))
             Text(
                 text = asset.name,
                 style = MaterialTheme.typography.bodySmall,
@@ -306,6 +351,13 @@ fun AssetItem(
                 overflow = TextOverflow.Ellipsis
             )
             if (asset.downloadCount > 0) {
+                Icon(
+                    imageVector = Icons.Outlined.Download,
+                    contentDescription = null,
+                    modifier = Modifier.size(12.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
+                Spacer(modifier = Modifier.width(2.dp))
                 Text(
                     text = "${asset.downloadCount}",
                     style = MaterialTheme.typography.labelSmall,
@@ -319,5 +371,18 @@ fun AssetItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+/** 按扩展名选图标，让附件列表一眼可分类型 */
+private fun assetIconFor(name: String): androidx.compose.ui.graphics.vector.ImageVector {
+    val lower = name.lowercase()
+    return when {
+        lower.endsWith(".apk") || lower.endsWith(".aab") -> Icons.Outlined.Android
+        lower.endsWith(".zip") || lower.endsWith(".xip") || lower.endsWith(".tar") ||
+            lower.endsWith(".gz") || lower.endsWith(".rar") || lower.endsWith(".7z") -> Icons.Outlined.FolderZip
+        lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg") ||
+            lower.endsWith(".gif") || lower.endsWith(".webp") || lower.endsWith(".svg") -> Icons.Outlined.Image
+        else -> Icons.Outlined.InsertDriveFile
     }
 }

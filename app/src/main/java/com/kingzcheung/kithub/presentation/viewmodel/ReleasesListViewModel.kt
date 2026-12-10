@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ReleasesListState(
+    val owner: String = "",
+    val repo: String = "",
     val releases: List<Release> = emptyList(),
     val loading: Boolean = true,
     val page: Int = 1,
@@ -37,7 +39,9 @@ class ReleasesListViewModel @Inject constructor(
     private val owner: String = savedStateHandle["owner"] ?: ""
     private val repo: String = savedStateHandle["repo"] ?: ""
     
-    private val _state = MutableStateFlow(ReleasesListState())
+    private val _state = MutableStateFlow(
+        ReleasesListState(owner = owner, repo = repo)
+    )
     val state: StateFlow<ReleasesListState> = _state.asStateFlow()
     
     init {

@@ -207,6 +207,9 @@
     <string name="anonymous">Anonymous</string>
     <string name="commits_count">%d commits</string>
     <string name="commits_label">commits</string>
+    <string name="expand_body">Show more</string>
+    <string name="collapse_body">Show less</string>
+    <string name="show_all_assets">Show all %1$d assets</string>
     <string name="assets_format">Assets (%d)</string>
     <string name="pre_release">Pre-release</string>
     <string name="binary_file">Binary file</string>

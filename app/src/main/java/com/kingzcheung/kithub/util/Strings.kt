@@ -300,6 +300,12 @@ object Strings {
     
     fun getCommitsLabel(context: Context): String = context.getString(R.string.commits_label)
     
+    fun getExpandBody(context: Context): String = context.getString(R.string.expand_body)
+    
+    fun getCollapseBody(context: Context): String = context.getString(R.string.collapse_body)
+    
+    fun getShowAllAssets(context: Context, count: Int): String = context.getString(R.string.show_all_assets, count)
+    
     fun getAssetsFormat(context: Context, count: Int): String = context.getString(R.string.assets_format, count)
     
     fun getPreRelease(context: Context): String = context.getString(R.string.pre_release)

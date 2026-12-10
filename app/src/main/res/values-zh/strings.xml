@@ -207,6 +207,9 @@
     <string name="anonymous">匿名</string>
     <string name="commits_count">%d 次提交</string>
     <string name="commits_label">次提交</string>
+    <string name="expand_body">展开全部</string>
+    <string name="collapse_body">收起</string>
+    <string name="show_all_assets">显示全部 %1$d 个附件</string>
     <string name="assets_format">附件 (%d)</string>
     <string name="pre_release">预发布</string>
     <string name="binary_file">二进制文件</string>
