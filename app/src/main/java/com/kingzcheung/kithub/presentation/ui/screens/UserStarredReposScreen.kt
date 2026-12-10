@@ -90,15 +90,6 @@ fun UserStarredReposScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                item {
-                    Text(
-                        text = strings.getStarredRepositoryFormat(context, state.repos.size),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                }
-                
                 items(
                     items = state.repos,
                     key = { it.id }

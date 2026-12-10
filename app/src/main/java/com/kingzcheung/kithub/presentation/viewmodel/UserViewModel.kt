@@ -24,7 +24,9 @@ data class UserState(
     val followers: List<UserBrief> = emptyList(),
     val following: List<UserBrief> = emptyList(),
     val loading: Boolean = true,
-    val reposPage: Int = 1
+    val reposPage: Int = 1,
+    val starredPage: Int = 1,
+    val starredHasMore: Boolean = false
 )
 
 @HiltViewModel
@@ -36,6 +38,7 @@ class UserViewModel @Inject constructor(
     
     companion object {
         private const val TAG = "UserViewModel"
+        private const val PER_PAGE = 30
     }
     
     private val username: String = savedStateHandle.get<String>("username") ?: ""
@@ -96,11 +99,41 @@ class UserViewModel @Inject constructor(
             _state.update { it.copy(loading = true) }
             try {
                 val starred = userRepository.getStarredRepos(username, 1)
-                _state.update { it.copy(starred = starred, loading = false) }
+                _state.update {
+                    it.copy(
+                        starred = starred,
+                        loading = false,
+                        starredPage = 1,
+                        starredHasMore = starred.size >= PER_PAGE
+                    )
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "Error loading starred: ${e.message}", e)
                 _state.update { it.copy(loading = false) }
                 errorNotifier.showError(e.message ?: "Unknown error") { loadStarred() }
+            }
+        }
+    }
+    
+    fun loadMoreStarred() {
+        if (_state.value.loading || !_state.value.starredHasMore) return
+        viewModelScope.launch {
+            val nextPage = _state.value.starredPage + 1
+            _state.update { it.copy(loading = true) }
+            try {
+                val starred = userRepository.getStarredRepos(username, nextPage)
+                _state.update {
+                    it.copy(
+                        starred = it.starred + starred,
+                        loading = false,
+                        starredPage = nextPage,
+                        starredHasMore = starred.size >= PER_PAGE
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error loading more starred: ${e.message}", e)
+                _state.update { it.copy(loading = false) }
+                errorNotifier.showError(e.message ?: "Unknown error") { loadMoreStarred() }
             }
         }
     }

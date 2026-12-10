@@ -171,6 +171,17 @@ fun UserScreen(
                                     onClick = { onNavigateToRepository(repo.owner.login, repo.name) }
                                 )
                             }
+                            
+                            if (state.starredHasMore) {
+                                item {
+                                    Button(
+                                        onClick = { viewModel.loadMoreStarred() },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(strings.getLoadMore(context))
+                                    }
+                                }
+                            }
                         }
                         2 -> {
                             items(state.followers, key = { it.id }) { follower ->
