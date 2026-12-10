@@ -41,3 +41,9 @@
 # Coroutines
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
+# markwon-html 引用了未引入的 commonmark strikethrough 扩展（运行时不触发）
+-dontwarn org.commonmark.ext.gfm.strikethrough.Strikethrough
+
+# Gson 反射序列化：保留 DTO 类与字段名（未加 @SerializedName 的字段依赖原名）
+-keep class com.kingzcheung.kithub.data.remote.dto.** { *; }
+-keepclassmembers class com.kingzcheung.kithub.data.remote.dto.** { *; }
