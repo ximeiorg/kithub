@@ -1,32 +1,21 @@
-name: Release APK
+name: Build and Release APK
 
-# 发布 Release 时自动构建签名 APK 并附到 Release 页面。
-# 签名优先级：
-#   1. Secrets（ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD /
-#      ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD）—— 正式签名
-#   2. 仓库内 ci/debug.keystore（调试密钥，保证各版本签名一致可覆盖安装）
+# 推送 v*.*.* tag 触发：构建签名 release APK 并创建/更新 GitHub Release。
+# 签名与 Xime CI 同一约定：4 个 secrets 注入 app/keystore.properties，
+# Gradle signingConfigs 在 assembleRelease 时直接签名（keyBase64 解码为临时 keystore）。
 on:
-  release:
-    types: [published]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: '要附加 APK 的 Release tag（留空则只构建并上传 artifact）'
-        required: false
-        type: string
+  push:
+    tags:
+      - 'v*.*.*'
 
 permissions:
   contents: write
 
-concurrency:
-  group: release-apk-${{ github.event.release.tag_name || inputs.tag || github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  build-release-apk:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -35,69 +24,57 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: gradle
+          cache-dependency-path: |
+            gradle/libs.versions.toml
+            **/*.gradle*
+            **/gradle-wrapper.properties
+
+      - name: Setup signing keystore
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::error::缺少签名 secrets：SIGNING_KEY / KEY_STORE_PASSWORD / ALIAS / KEY_PASSWORD"
+            exit 1
+          fi
+          cat > app/keystore.properties <<EOF
+          keyBase64=$SIGNING_KEY
+          storePassword=$KEY_STORE_PASSWORD
+          keyAlias=$ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build release APK (unsigned)
+      - name: Build Release APK (Signed)
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Resolve signing credentials
-        id: sign
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Verify APK signature
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ci.keystore"
-            {
-              echo "ks=$RUNNER_TEMP/ci.keystore"
-              echo "ks_pass=$KEYSTORE_PASSWORD"
-              echo "key_alias=$KEY_ALIAS"
-              echo "key_pass=$KEY_PASSWORD"
-            } >> "$GITHUB_OUTPUT"
-          else
-            {
-              echo "ks=ci/debug.keystore"
-              echo "ks_pass=android"
-              echo "key_alias=androiddebugkey"
-              echo "key_pass=android"
-            } >> "$GITHUB_OUTPUT"
-          fi
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk > /dev/null
+          echo "签名校验通过"
 
-      - name: Sign APK
-        env:
-          KS: ${{ steps.sign.outputs.ks }}
-          KS_PASS: ${{ steps.sign.outputs.ks_pass }}
-          KEY_ALIAS: ${{ steps.sign.outputs.key_alias }}
-          KEY_PASS: ${{ steps.sign.outputs.key_pass }}
-        run: |
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          APKSIGNER="$(find "$SDK/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1)"
-          test -x "$APKSIGNER" || { echo "apksigner not found"; exit 1; }
-          "$APKSIGNER" sign \
-            --ks "$KS" \
-            --ks-pass "pass:$KS_PASS" \
-            --key-pass "pass:$KEY_PASS" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --out "$RUNNER_TEMP/kithub-release.apk" \
-            app/build/outputs/apk/release/app-release-unsigned.apk
-          "$APKSIGNER" verify --print-certs "$RUNNER_TEMP/kithub-release.apk" | head -5
+      - name: Get version from tag
+        id: get_version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
 
-      - name: Upload workflow artifact
-        uses: actions/upload-artifact@v4
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk "kithub-${{ steps.get_version.outputs.VERSION }}.apk"
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: kithub-release-apk
-          path: ${{ runner.temp }}/kithub-release.apk
-
-      - name: Attach APK to release
-        if: github.event_name == 'release' || inputs.tag != ''
+          name: Kithub ${{ steps.get_version.outputs.VERSION }}
+          generate_release_notes: true
+          files: |
+            kithub-*.apk
+          overwrite: true
+          draft: false
+          prerelease: false
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: |
-          FINAL="kithub-${TAG}-release.apk"
-          cp "$RUNNER_TEMP/kithub-release.apk" "$FINAL"
-          gh release upload "$TAG" "$FINAL" --clobber
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

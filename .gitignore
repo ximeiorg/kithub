@@ -21,6 +21,7 @@ DECISIONS.md.kilo/
 /.skills
 /.pi
 /.kotlin
-# Release 签名证书（仅 ci/debug.keystore 入库兜底，正式证书绝不提交）
+# Release 签名证书与 CI 注入的签名配置（绝不入库）
 *.jks
-!ci/debug.keystore
+*.keystore
+app/keystore.properties

@@ -1,9 +1,36 @@
+import java.util.Base64
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+}
+
+// 签名配置（与 Xime CI 同一约定）：app/keystore.properties 存在时启用 release 签名。
+// 本地：storeFile=*** keystore 路径；CI：keyBase64 由 secrets 注入解码。
+val keystorePropertiesFile = rootProject.file("app/keystore.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(keystorePropertiesFile.inputStream())
+}
+
+val keystoreStoreFile: java.io.File? = run {
+    val storeFileProp = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+    val keyBase64 = keystoreProperties.getProperty("keyBase64")
+    when {
+        storeFileProp != null && storeFileProp.exists() -> storeFileProp
+        !keyBase64.isNullOrBlank() -> {
+            val ks = File(layout.buildDirectory.get().asFile, "release-keystore.jks")
+            // 干净 checkout（CI 首次构建）时 build 目录还不存在，先建父目录
+            ks.parentFile?.mkdirs()
+            ks.writeBytes(Base64.getDecoder().decode(keyBase64.replace("\n", "").trim()))
+            ks
+        }
+        else -> null
+    }
 }
 
 android {
@@ -30,6 +57,17 @@ android {
         unitTests.isReturnDefaultValues = true
     }
 
+    signingConfigs {
+        create("release") {
+            if (keystoreStoreFile != null) {
+                storeFile = keystoreStoreFile
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -37,6 +75,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // 只有解析到可用 keystore 时才签名，否则保持未签名包
+            if (keystoreStoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         debug {
             isMinifyEnabled = false
