@@ -43,7 +43,7 @@ android {
         applicationId = "com.kingzcheung.kithub"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
+        versionCode = 20261210
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
