@@ -278,4 +278,12 @@
     <string name="view_profile">View profile</string>
     
     <string name="repos_count">Repos (%d)</string>
+    <string name="theme_color_dynamic">Dynamic (Material You)</string>
+    <string name="theme_color_green">GitHub Green</string>
+    <string name="theme_color_blue">Ocean Blue</string>
+    <string name="theme_color_purple">Purple</string>
+    <string name="theme_color_red">Red</string>
+    <string name="theme_color_teal">Teal</string>
+    <string name="theme_color_orange">Orange</string>
+    <string name="theme_color_pink">Pink</string>
 </resources>

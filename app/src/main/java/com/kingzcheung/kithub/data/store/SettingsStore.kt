@@ -19,15 +19,16 @@ enum class ThemeMode {
     SYSTEM
 }
 
-enum class ThemeColor(val displayName: String, val seedColor: androidx.compose.ui.graphics.Color) {
-    DYNAMIC("Dynamic (Material You)", androidx.compose.ui.graphics.Color.Unspecified),
-    GREEN("GitHub Green", androidx.compose.ui.graphics.Color(0xFF2EA043)),
-    BLUE("Ocean Blue", androidx.compose.ui.graphics.Color(0xFF2563EB)),
-    PURPLE("Purple", androidx.compose.ui.graphics.Color(0xFF7C3AED)),
-    RED("Red", androidx.compose.ui.graphics.Color(0xFFDC2626)),
-    TEAL("Teal", androidx.compose.ui.graphics.Color(0xFF0891B2)),
-    ORANGE("Orange", androidx.compose.ui.graphics.Color(0xFFEA580C)),
-    PINK("Pink", androidx.compose.ui.graphics.Color(0xFFDB2777))
+enum class ThemeColor(val seedColor: androidx.compose.ui.graphics.Color) {
+    DYNAMIC(androidx.compose.ui.graphics.Color.Unspecified),
+    // 低饱和度柔和种子色：作为 primary 时不刺眼，白字对比度仍达标
+    GREEN(androidx.compose.ui.graphics.Color(0xFF2EA043)),
+    BLUE(androidx.compose.ui.graphics.Color(0xFF4A76A8)),
+    PURPLE(androidx.compose.ui.graphics.Color(0xFF7A6AA5)),
+    RED(androidx.compose.ui.graphics.Color(0xFFB84A44)),
+    TEAL(androidx.compose.ui.graphics.Color(0xFF3F8E8A)),
+    ORANGE(androidx.compose.ui.graphics.Color(0xFFC07A3E)),
+    PINK(androidx.compose.ui.graphics.Color(0xFFB56587))
 }
 
 enum class AppLanguage {

@@ -16,17 +16,15 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import androidx.core.graphics.ColorUtils
+import com.kingzcheung.kithub.data.store.ThemeColor
 
-enum class ThemeColor(val displayName: String, val seedColor: Color) {
-    DYNAMIC("Dynamic (Material You)", Color.Unspecified),
-    GREEN("GitHub Green", Color(0xFF2EA043)),
-    BLUE("Ocean Blue", Color(0xFF2563EB)),
-    PURPLE("Purple", Color(0xFF7C3AED)),
-    RED("Red", Color(0xFFDC2626)),
-    TEAL("Teal", Color(0xFF0891B2)),
-    ORANGE("Orange", Color(0xFFEA580C)),
-    PINK("Pink", Color(0xFFDB2777))
-}
+private val WhiteArgb = Color(0xFFFFFFFF).toArgb()
+private val BlackArgb = Color(0xFF000000).toArgb()
+private val NeutralArgb = Color(0xFF79747E).toArgb()
+
+private fun blend(base: Int, target: Int, fraction: Float): Color =
+    Color(ColorUtils.blendARGB(base, target, fraction))
 
 private val GreenLightColorScheme = lightColorScheme(
     primary = Color(0xFF2EA043),
@@ -143,20 +141,27 @@ fun KithubTheme(
 }
 
 private fun generateColorSchemeFromSeed(seedColor: Color, darkTheme: Boolean): androidx.compose.material3.ColorScheme {
+    // Unspecified（如低版本 Android 选 Dynamic）回退到 GitHub Green
+    val seed = if (seedColor == Color.Unspecified) Color(0xFF2EA043) else seedColor
+    val seedArgb = seed.toArgb()
+    val onSeedLight = if (ColorUtils.calculateLuminance(seedArgb) > 0.45f) Color.Black else Color.White
+    
     return if (darkTheme) {
+        // 深色：seed 提亮作 primary，容器用 seed 加深，保证对比度
+        val primary = blend(seedArgb, WhiteArgb, 0.55f)
         darkColorScheme(
-            primary = seedColor.copy(alpha = 0.8f),
-            onPrimary = Color.Black,
-            primaryContainer = seedColor.copy(alpha = 0.3f),
-            onPrimaryContainer = seedColor,
-            secondary = seedColor.copy(alpha = 0.6f),
-            onSecondary = Color.Black,
-            secondaryContainer = seedColor.copy(alpha = 0.2f),
-            onSecondaryContainer = seedColor,
-            tertiary = seedColor.copy(alpha = 0.5f),
-            onTertiary = Color.Black,
-            tertiaryContainer = seedColor.copy(alpha = 0.15f),
-            onTertiaryContainer = seedColor,
+            primary = primary,
+            onPrimary = blend(seedArgb, BlackArgb, 0.65f),
+            primaryContainer = blend(seedArgb, BlackArgb, 0.5f),
+            onPrimaryContainer = blend(seedArgb, WhiteArgb, 0.6f),
+            secondary = blend(seedArgb, WhiteArgb, 0.35f),
+            onSecondary = blend(seedArgb, BlackArgb, 0.55f),
+            secondaryContainer = blend(seedArgb, BlackArgb, 0.4f),
+            onSecondaryContainer = blend(seedArgb, WhiteArgb, 0.45f),
+            tertiary = blend(seedArgb, WhiteArgb, 0.4f),
+            onTertiary = blend(seedArgb, BlackArgb, 0.55f),
+            tertiaryContainer = blend(seedArgb, BlackArgb, 0.35f),
+            onTertiaryContainer = blend(seedArgb, WhiteArgb, 0.45f),
             error = Color(0xFFFFB4AB),
             onError = Color(0xFF690005),
             errorContainer = Color(0xFF93000A),
@@ -170,9 +175,9 @@ private fun generateColorSchemeFromSeed(seedColor: Color, darkTheme: Boolean): a
             outline = Color(0xFF8C9199),
             outlineVariant = Color(0xFF42474E),
             inverseSurface = Color(0xFFE3E2E6),
-            inverseOnSurface = Color(0xFF1A1C1E),
-            inversePrimary = seedColor,
-            surfaceTint = seedColor.copy(alpha = 0.8f),
+            inverseOnSurface = Color(0xFF1A1A1A),
+            inversePrimary = seed,
+            surfaceTint = primary,
             surfaceContainerLowest = Color(0xFF0F0F0F),
             surfaceContainerLow = Color(0xFF1A1A1A),
             surfaceContainer = Color(0xFF1E1E1E),
@@ -180,19 +185,20 @@ private fun generateColorSchemeFromSeed(seedColor: Color, darkTheme: Boolean): a
             surfaceContainerHighest = Color(0xFF282828)
         )
     } else {
+        // 浅色：seed 作 primary，容器用 seed 提淡，文字按 seed 亮度取黑白
         lightColorScheme(
-            primary = seedColor,
-            onPrimary = Color.White,
-            primaryContainer = seedColor.copy(alpha = 0.15f),
-            onPrimaryContainer = seedColor,
-            secondary = seedColor.copy(alpha = 0.7f),
-            onSecondary = Color.White,
-            secondaryContainer = seedColor.copy(alpha = 0.1f),
-            onSecondaryContainer = seedColor,
-            tertiary = seedColor.copy(alpha = 0.5f),
-            onTertiary = Color.White,
-            tertiaryContainer = seedColor.copy(alpha = 0.08f),
-            onTertiaryContainer = seedColor,
+            primary = seed,
+            onPrimary = onSeedLight,
+            primaryContainer = blend(seedArgb, WhiteArgb, 0.85f),
+            onPrimaryContainer = blend(seedArgb, BlackArgb, 0.5f),
+            secondary = blend(seedArgb, NeutralArgb, 0.5f),
+            onSecondary = onSeedLight,
+            secondaryContainer = blend(seedArgb, WhiteArgb, 0.75f),
+            onSecondaryContainer = blend(seedArgb, BlackArgb, 0.45f),
+            tertiary = blend(seedArgb, BlackArgb, 0.15f),
+            onTertiary = onSeedLight,
+            tertiaryContainer = blend(seedArgb, WhiteArgb, 0.7f),
+            onTertiaryContainer = blend(seedArgb, BlackArgb, 0.4f),
             error = Color(0xFFBA1A1A),
             onError = Color.White,
             errorContainer = Color(0xFFFFDAD6),
@@ -207,8 +213,8 @@ private fun generateColorSchemeFromSeed(seedColor: Color, darkTheme: Boolean): a
             outlineVariant = Color(0xFFC2C6CF),
             inverseSurface = Color(0xFF2F3033),
             inverseOnSurface = Color(0xFFF1F0F4),
-            inversePrimary = seedColor.copy(alpha = 0.8f),
-            surfaceTint = seedColor,
+            inversePrimary = blend(seedArgb, WhiteArgb, 0.45f),
+            surfaceTint = seed,
             surfaceContainerLowest = Color(0xFFFFFFFF),
             surfaceContainerLow = Color(0xFFF9F9F9),
             surfaceContainer = Color(0xFFF3F3F3),

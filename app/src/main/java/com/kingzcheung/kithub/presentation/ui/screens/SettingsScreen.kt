@@ -27,7 +27,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.data.store.AppLanguage
 import com.kingzcheung.kithub.data.store.ThemeMode
-import com.kingzcheung.kithub.presentation.theme.ThemeColor
+import com.kingzcheung.kithub.data.store.ThemeColor
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.kingzcheung.kithub.presentation.ui.components.CollapsingGlassTopBar
 import com.kingzcheung.kithub.presentation.ui.components.GlassTopBarExpandedHeight
 import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
@@ -87,7 +92,7 @@ fun SettingsScreen(
                     SettingsItemClickable(
                         icon = Icons.Default.ColorLens,
                         title = strings.getThemeColor(context),
-                        subtitle = settings.themeColor.displayName,
+                        subtitle = strings.getThemeColorName(context, settings.themeColor),
                         onClick = { showThemeColorDialog = true }
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
@@ -359,33 +364,28 @@ fun ThemeSelectionDialog(
     context: Context,
     strings: com.kingzcheung.kithub.util.Strings
 ) {
+    val modes = ThemeMode.values()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(strings.getTheme(context)) },
         text = {
-            Column {
-                ThemeMode.values().forEach { mode ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = (mode == currentTheme),
-                                onClick = { onThemeSelected(mode) },
-                                role = Role.RadioButton
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                modes.forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = mode == currentTheme,
+                        onClick = { onThemeSelected(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = modes.size
+                        ),
+                        label = {
+                            Text(
+                                text = getThemeDisplayText(mode, context, strings),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            .padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = (mode == currentTheme),
-                            onClick = null
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = getThemeDisplayText(mode, context, strings),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
+                        }
+                    )
                 }
             }
         },
@@ -538,38 +538,27 @@ fun ThemeColorSelectionDialog(
         onDismissRequest = onDismiss,
         title = { Text(strings.getThemeColor(context)) },
         text = {
-            Column {
-                ThemeColor.values().forEach { color ->
+            // 固定 4 列 2 行，行内 SpaceEvenly 居中
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val allColors = ThemeColor.values().toList()
+                var rowStart = 0
+                while (rowStart < allColors.size) {
+                    val rowColors = allColors.subList(rowStart, minOf(rowStart + 4, allColors.size))
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = (color == currentColor),
-                                onClick = { onColorSelected(color) },
-                                role = Role.RadioButton
-                            )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
-                        RadioButton(
-                            selected = (color == currentColor),
-                            onClick = null
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        if (color != ThemeColor.DYNAMIC) {
-                            Box(
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(color.seedColor)
+                        rowColors.forEach { color ->
+                            ThemeSwatchItem(
+                                color = color,
+                                selected = color == currentColor,
+                                onClick = { onColorSelected(color) },
+                                context = context,
+                                strings = strings
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
                         }
-                        Text(
-                            text = color.displayName,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
                     }
+                    rowStart += 4
                 }
             }
         },
@@ -580,6 +569,73 @@ fun ThemeColorSelectionDialog(
         }
     )
 }
+
+@Composable
+private fun ThemeSwatchItem(
+    color: ThemeColor,
+    selected: Boolean,
+    onClick: () -> Unit,
+    context: Context,
+    strings: com.kingzcheung.kithub.util.Strings
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .width(72.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            // 选中环：未选中时透明占位保持对齐
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .border(
+                        width = 2.dp,
+                        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        shape = CircleShape
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .then(
+                        if (color == ThemeColor.DYNAMIC) {
+                            Modifier.background(Brush.sweepGradient(DYNAMIC_SWATCH_COLORS))
+                        } else {
+                            Modifier.background(color.seedColor)
+                        }
+                    )
+            )
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        Text(
+            text = strings.getThemeColorName(context, color),
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            color = if (selected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+private val DYNAMIC_SWATCH_COLORS = listOf(
+    Color(0xFFC44E52), Color(0xFFC87F42), Color(0xFFC9A24B), Color(0xFF5F9E62),
+    Color(0xFF4C9A8E), Color(0xFF4E79A7), Color(0xFF7E6BA8), Color(0xFFB56587),
+    Color(0xFFC44E52)
+)
+
 
 fun getThemeDisplayText(mode: ThemeMode, context: Context, strings: com.kingzcheung.kithub.util.Strings): String {
     return when (mode) {

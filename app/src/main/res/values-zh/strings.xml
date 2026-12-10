@@ -278,4 +278,12 @@
     <string name="view_profile">查看资料</string>
     
     <string name="repos_count">仓库 (%d)</string>
+    <string name="theme_color_dynamic">动态（Material You）</string>
+    <string name="theme_color_green">GitHub 绿</string>
+    <string name="theme_color_blue">海洋蓝</string>
+    <string name="theme_color_purple">紫色</string>
+    <string name="theme_color_red">红色</string>
+    <string name="theme_color_teal">青色</string>
+    <string name="theme_color_orange">橙色</string>
+    <string name="theme_color_pink">粉色</string>
 </resources>

@@ -278,4 +278,12 @@
     <string name="view_profile">프로필 보기</string>
     
     <string name="repos_count">리포지토리 (%d)</string>
+    <string name="theme_color_dynamic">다이내믹(Material You)</string>
+    <string name="theme_color_green">GitHub 그린</string>
+    <string name="theme_color_blue">오션 블루</string>
+    <string name="theme_color_purple">보라</string>
+    <string name="theme_color_red">빨강</string>
+    <string name="theme_color_teal">청록</string>
+    <string name="theme_color_orange">주황</string>
+    <string name="theme_color_pink">분홍</string>
 </resources>

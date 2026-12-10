@@ -278,4 +278,12 @@
     <string name="view_profile">檢視個人檔案</string>
     
     <string name="repos_count">倉庫 (%d)</string>
+    <string name="theme_color_dynamic">動態（Material You）</string>
+    <string name="theme_color_green">GitHub 綠</string>
+    <string name="theme_color_blue">海洋藍</string>
+    <string name="theme_color_purple">紫色</string>
+    <string name="theme_color_red">紅色</string>
+    <string name="theme_color_teal">青色</string>
+    <string name="theme_color_orange">橙色</string>
+    <string name="theme_color_pink">粉色</string>
 </resources>

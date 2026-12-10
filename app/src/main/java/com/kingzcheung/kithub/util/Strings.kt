@@ -2,6 +2,7 @@ package com.kingzcheung.kithub.util
 
 import android.content.Context
 import com.kingzcheung.kithub.R
+import com.kingzcheung.kithub.data.store.ThemeColor
 
 object Strings {
     
@@ -433,4 +434,15 @@ object Strings {
     fun getMarkAsDone(context: Context): String = context.getString(R.string.mark_as_done)
     
     fun getIncludeAnonymous(context: Context): String = context.getString(R.string.include_anonymous)
+    
+    fun getThemeColorName(context: Context, color: ThemeColor): String = when (color) {
+        ThemeColor.DYNAMIC -> context.getString(R.string.theme_color_dynamic)
+        ThemeColor.GREEN -> context.getString(R.string.theme_color_green)
+        ThemeColor.BLUE -> context.getString(R.string.theme_color_blue)
+        ThemeColor.PURPLE -> context.getString(R.string.theme_color_purple)
+        ThemeColor.RED -> context.getString(R.string.theme_color_red)
+        ThemeColor.TEAL -> context.getString(R.string.theme_color_teal)
+        ThemeColor.ORANGE -> context.getString(R.string.theme_color_orange)
+        ThemeColor.PINK -> context.getString(R.string.theme_color_pink)
+    }
 }

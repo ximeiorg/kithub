@@ -6,7 +6,6 @@ import com.kingzcheung.kithub.data.store.SettingsStore
 import com.kingzcheung.kithub.data.store.ThemeMode
 import com.kingzcheung.kithub.data.store.ThemeColor
 import com.kingzcheung.kithub.data.store.AppLanguage
-import com.kingzcheung.kithub.presentation.theme.ThemeColor as ThemeColorEnum
 import com.kingzcheung.kithub.util.ErrorNotifier
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +17,7 @@ import javax.inject.Inject
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val themeColor: ThemeColorEnum = ThemeColorEnum.GREEN,
+    val themeColor: ThemeColor = ThemeColor.GREEN,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val codeWrap: Boolean = true,
     val codeLineNumbers: Boolean = true,
@@ -46,7 +45,7 @@ class SettingsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             settingsStore.themeColor.collect { color ->
-                _settings.update { it.copy(themeColor = ThemeColorEnum.values().getOrElse(color.ordinal) { ThemeColorEnum.GREEN }) }
+                _settings.update { it.copy(themeColor = ThemeColor.values().getOrElse(color.ordinal) { ThemeColor.GREEN }) }
             }
         }
         viewModelScope.launch {
@@ -77,9 +76,9 @@ class SettingsViewModel @Inject constructor(
         }
     }
     
-    fun setThemeColor(color: ThemeColorEnum) {
+    fun setThemeColor(color: ThemeColor) {
         viewModelScope.launch {
-            settingsStore.setThemeColor(ThemeColor.values().getOrElse(color.ordinal) { ThemeColor.GREEN })
+            settingsStore.setThemeColor(color)
         }
     }
     
