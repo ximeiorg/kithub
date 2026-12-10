@@ -203,11 +203,9 @@ fun PinnedRepoCard(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Book,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                UserAvatar(
+                    avatarUrl = repo.owner.avatarUrl,
+                    size = 24
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
