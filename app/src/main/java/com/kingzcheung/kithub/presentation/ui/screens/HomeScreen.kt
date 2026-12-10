@@ -16,6 +16,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -31,7 +32,8 @@ import com.kingzcheung.kithub.domain.model.Event
 import com.kingzcheung.kithub.domain.model.Repository
 import com.kingzcheung.kithub.domain.model.EventType
 import com.kingzcheung.kithub.presentation.ui.components.RepositoryCard
-import com.kingzcheung.kithub.presentation.ui.components.glassBar
+import com.kingzcheung.kithub.presentation.ui.components.CollapsingGlassTopBar
+import com.kingzcheung.kithub.presentation.ui.components.GlassTopBarExpandedHeight
 import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kingzcheung.kithub.presentation.ui.components.formatRelativeTime
@@ -68,7 +70,8 @@ fun HomeScreen(
         }
     }
     
-    val topBarHeight = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + 64.dp
+    val topBarHeight = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + GlassTopBarExpandedHeight
+    val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Box(Modifier.fillMaxSize()) {
         if (state.loading && state.events.isEmpty()) {
             Box(
@@ -91,7 +94,8 @@ fun HomeScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .layerBackdrop(listBackdrop),
+                        .layerBackdrop(listBackdrop)
+                        .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
                     contentPadding = PaddingValues(
                         start = 16.dp,
                         top = topBarHeight,
@@ -203,29 +207,11 @@ fun HomeScreen(
             }
         }
 
-        // 液态玻璃顶栏：从 y=0 铺满（含状态栏区域），整体模糊、顶部不透明向下渐隐
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(topBarHeight)
-                .align(Alignment.TopStart)
-                .glassBar(
-                    backdrop = listBackdrop,
-                    shape = { RoundedCornerShape(0.dp) },
-                    lensEnabled = false,
-                    gradientSurface = true
-                )
-        )
-        TopAppBar(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.TopStart)
-                .statusBarsPadding(),
-            windowInsets = WindowInsets(0),
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent
-            ),
+        // 可折叠大标题玻璃顶栏：下滑时大标题区收缩、紧凑条吸附顶部
+        CollapsingGlassTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = listBackdrop,
+            scrollBehavior = topAppBarScrollBehavior,
             title = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically
@@ -242,7 +228,6 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = user.login,
-                            style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )

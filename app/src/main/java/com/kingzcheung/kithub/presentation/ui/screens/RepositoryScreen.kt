@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallSplit
@@ -28,8 +29,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.Branch
 import com.kingzcheung.kithub.presentation.ui.components.*
-import com.kingzcheung.kithub.presentation.ui.components.MarkwonText
 import com.kingzcheung.kithub.presentation.viewmodel.RepositoryViewModel
+import com.kyant.backdrop.backdrops.layerBackdrop
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -53,45 +54,20 @@ fun RepositoryScreen(
     val context = LocalContext.current
     val strings = LocalStrings.current
     
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
-                    }
-                },
-                actions = {
-                    if (state.repository != null) {
-                        IconButton(onClick = { /* TODO: Add new issue */ }) {
-                            Icon(Icons.Default.Add, contentDescription = strings.getAddIssue(context))
-                        }
-                        IconButton(onClick = { viewModel.toggleStar() }) {
-                            Icon(
-                                imageVector = if (state.isStarred) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                                contentDescription = strings.getStar(context),
-                                tint = if (state.isStarred) Color(0xFFFFA726) else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        IconButton(onClick = { /* TODO: Share */ }) {
-                            Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            )
-        }
-    ) { padding ->
+    // 沉浸式顶栏：页面内容整幅铺到状态栏下，滚动时从栏下钻过，栏面按滚动渐显渐变模糊
+    val listState = rememberLazyListState()
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
+    val materialFraction = rememberImmersiveMaterialFraction(listState)
+    val barPadding = immersiveTopBarContentPadding()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         if (state.loading && state.repository == null) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .background(MaterialTheme.colorScheme.background),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -102,9 +78,12 @@ fun RepositoryScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .background(MaterialTheme.colorScheme.background),
-                contentPadding = PaddingValues(bottom = 16.dp)
+                    .layerBackdrop(listBackdrop),
+                state = listState,
+                contentPadding = PaddingValues(
+                    top = barPadding.calculateTopPadding(),
+                    bottom = 16.dp
+                )
             ) {
 item {
                     Surface(
@@ -345,17 +324,45 @@ item {
                     }
                     
                     item {
-                        MarkwonText(
+                        ReadmeWebView(
                             markdown = state.readme!!,
                             owner = state.repository!!.owner.login,
                             repo = state.repository!!.name,
                             branch = state.selectedBranch,
-                            modifier = Modifier.padding(horizontal = 16.dp)
+                            modifier = Modifier.padding(bottom = 16.dp)
                         )
                     }
                 }
             }
         }
+
+        ImmersiveTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = listBackdrop,
+            materialFraction = materialFraction,
+            navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
+                }
+            },
+            actions = {
+                if (state.repository != null) {
+                    IconButton(onClick = { /* TODO: Add new issue */ }) {
+                        Icon(Icons.Default.Add, contentDescription = strings.getAddIssue(context))
+                    }
+                    IconButton(onClick = { viewModel.toggleStar() }) {
+                        Icon(
+                            imageVector = if (state.isStarred) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                            contentDescription = strings.getStar(context),
+                            tint = if (state.isStarred) Color(0xFFFFA726) else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = { /* TODO: Share */ }) {
+                        Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
+                    }
+                }
+            }
+        )
     }
     
     if (showBranchSelector) {

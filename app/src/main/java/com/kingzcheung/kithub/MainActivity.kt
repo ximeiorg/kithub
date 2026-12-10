@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -125,6 +126,9 @@ fun KithubApp() {
             themeColor = settings.themeColor
         ) {
         Scaffold(
+            // 顶层不再统一避让系统栏：各页自己按沉浸式顶栏/玻璃底栏处理内边距，
+            // 否则这里再加一层状态栏内边距会让页面顶栏整体下沉一条状态栏高度。
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) }
         ) { paddingValues ->
             Surface(

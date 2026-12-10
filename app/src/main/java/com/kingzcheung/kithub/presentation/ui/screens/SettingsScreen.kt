@@ -16,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -27,7 +28,8 @@ import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.data.store.AppLanguage
 import com.kingzcheung.kithub.data.store.ThemeMode
 import com.kingzcheung.kithub.presentation.theme.ThemeColor
-import com.kingzcheung.kithub.presentation.ui.components.glassBar
+import com.kingzcheung.kithub.presentation.ui.components.CollapsingGlassTopBar
+import com.kingzcheung.kithub.presentation.ui.components.GlassTopBarExpandedHeight
 import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kingzcheung.kithub.presentation.viewmodel.AppSettings
@@ -52,12 +54,14 @@ fun SettingsScreen(
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showCodeOptionsDialog by remember { mutableStateOf(false) }
     
-    val topBarHeight = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + 64.dp
+    val topBarHeight = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + GlassTopBarExpandedHeight
+    val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .layerBackdrop(listBackdrop)
+                .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
                 .padding(top = 0.dp),
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -194,29 +198,11 @@ fun SettingsScreen(
             }
         }
 
-        // 液态玻璃顶栏：从 y=0 铺满（含状态栏），整体模糊、顶部不透明向下渐隐
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(topBarHeight)
-                .align(Alignment.TopStart)
-                .glassBar(
-                    backdrop = listBackdrop,
-                    shape = { RoundedCornerShape(0.dp) },
-                    lensEnabled = false,
-                    gradientSurface = true
-                )
-        )
-        TopAppBar(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.TopStart)
-                .statusBarsPadding(),
-            windowInsets = WindowInsets(0),
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent
-            ),
+        // 可折叠大标题玻璃顶栏：下滑收缩、紧凑条吸附顶部
+        CollapsingGlassTopBar(
+            modifier = Modifier.align(Alignment.TopStart),
+            backdrop = listBackdrop,
+            scrollBehavior = topAppBarScrollBehavior,
             title = { Text(strings.getSettings(context)) }
         )
     }

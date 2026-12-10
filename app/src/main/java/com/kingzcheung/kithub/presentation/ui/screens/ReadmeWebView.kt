@@ -1,5 +1,7 @@
 package com.kingzcheung.kithub.presentation.ui.screens
 
+import android.annotation.SuppressLint
+import android.graphics.Color
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -8,10 +10,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.json.JSONObject
 
+@SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun ReadmeWebView(
     markdown: String,
@@ -21,13 +25,27 @@ fun ReadmeWebView(
     modifier: Modifier = Modifier
 ) {
     val isDark = isSystemInDarkTheme()
-    
+    val density = LocalDensity.current
+    // WebView 嵌在 LazyColumn 里没有固定高度，加载完成后回传内容高度
+    var contentHeightDp by remember { mutableFloatStateOf(0f) }
+
     AndroidView(
         factory = { context ->
             WebView(context).apply {
+                setBackgroundColor(Color.TRANSPARENT)
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                         return false
+                    }
+
+                    override fun onPageFinished(view: WebView?, url: String?) {
+                        super.onPageFinished(view, url)
+                        view?.evaluateJavascript("document.body.scrollHeight") { result ->
+                            val heightPx = result?.trim()?.toIntOrNull()
+                            if (heightPx != null && heightPx > 0) {
+                                contentHeightDp = with(density) { heightPx.toDp().value }
+                            }
+                        }
                     }
                 }
                 settings.javaScriptEnabled = true
@@ -40,16 +58,24 @@ fun ReadmeWebView(
                 setInitialScale(100)
                 isVerticalScrollBarEnabled = false
                 isHorizontalScrollBarEnabled = false
-                
-                val htmlContent = generateReadmeHtml(markdown, isDark, owner, repo, branch)
-                loadDataWithBaseURL("https://github.com/$owner/$repo", htmlContent, "text/html", "UTF-8", null)
+
+                loadDataWithBaseURL(
+                    "https://github.com/$owner/$repo",
+                    generateReadmeHtml(markdown, isDark, owner, repo, branch),
+                    "text/html", "UTF-8", null
+                )
             }
         },
         update = { webView ->
-            val htmlContent = generateReadmeHtml(markdown, isDark, owner, repo, branch)
-            webView.loadDataWithBaseURL("https://github.com/$owner/$repo", htmlContent, "text/html", "UTF-8", null)
+            webView.loadDataWithBaseURL(
+                "https://github.com/$owner/$repo",
+                generateReadmeHtml(markdown, isDark, owner, repo, branch),
+                "text/html", "UTF-8", null
+            )
         },
         modifier = modifier
+            .fillMaxWidth()
+            .height(if (contentHeightDp > 0f) contentHeightDp.dp else 200.dp)
     )
 }
 
@@ -89,9 +115,9 @@ fun generateReadmeHtml(markdown: String, isDark: Boolean, owner: String, repo: S
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
             background-color: $bgColor;
             color: $textColor;
-            padding: 16px;
             line-height: 1.6;
             margin: 0;
+            padding: 0 16px;
         }
         h1, h2, h3, h4, h5, h6 {
             color: $textColor;
@@ -126,13 +152,23 @@ fun generateReadmeHtml(markdown: String, isDark: Boolean, owner: String, repo: S
             color: $quoteColor;
             margin: 0 0 16px 0;
         }
-        table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+        /* GitHub 同款：宽表格独立横向滚动，不挤压正文 */
+        table {
+            display: block;
+            width: fit-content;
+            max-width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
         th, td { border: 1px solid $borderColor; padding: 8px; text-align: left; }
+        tr { background-color: $bgColor; }
+        tr:nth-child(2n) { background-color: $codeBgColor; }
         img { max-width: 100%; height: auto; display: block; margin: 16px auto; }
         ul, ol { padding-left: 2em; margin: 0 0 16px 0; }
         li { margin: 0.25em 0; }
         hr { border: none; border-top: 1px solid $borderColor; margin: 24px 0; }
-        #content { overflow-x: hidden; word-wrap: break-word; }
+        #content { word-wrap: break-word; overflow-wrap: break-word; }
     </style>
 </head>
 <body>
