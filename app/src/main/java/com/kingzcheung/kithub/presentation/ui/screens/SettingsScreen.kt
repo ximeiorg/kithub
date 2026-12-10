@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -25,6 +27,9 @@ import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.data.store.AppLanguage
 import com.kingzcheung.kithub.data.store.ThemeMode
 import com.kingzcheung.kithub.presentation.theme.ThemeColor
+import com.kingzcheung.kithub.presentation.ui.components.glassBar
+import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kingzcheung.kithub.presentation.viewmodel.AppSettings
 import com.kingzcheung.kithub.presentation.viewmodel.AuthViewModel
 import com.kingzcheung.kithub.presentation.viewmodel.SettingsViewModel
@@ -38,6 +43,8 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val strings = LocalStrings.current
+    val density = LocalDensity.current
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
     val settings by settingsViewModel.settings.collectAsState()
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
@@ -45,18 +52,19 @@ fun SettingsScreen(
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showCodeOptionsDialog by remember { mutableStateOf(false) }
     
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(strings.getSettings(context)) }
-            )
-        }
-    ) { paddingValues ->
+    val topBarHeight = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + 64.dp
+    Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(16.dp),
+                .layerBackdrop(listBackdrop)
+                .padding(top = 0.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                top = topBarHeight,
+                end = 16.dp,
+                bottom = 16.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
@@ -185,6 +193,32 @@ fun SettingsScreen(
                 )
             }
         }
+
+        // 液态玻璃顶栏：从 y=0 铺满（含状态栏），整体模糊、顶部不透明向下渐隐
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(topBarHeight)
+                .align(Alignment.TopStart)
+                .glassBar(
+                    backdrop = listBackdrop,
+                    shape = { RoundedCornerShape(0.dp) },
+                    lensEnabled = false,
+                    gradientSurface = true
+                )
+        )
+        TopAppBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopStart)
+                .statusBarsPadding(),
+            windowInsets = WindowInsets(0),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent
+            ),
+            title = { Text(strings.getSettings(context)) }
+        )
     }
     
     if (showLogoutDialog) {

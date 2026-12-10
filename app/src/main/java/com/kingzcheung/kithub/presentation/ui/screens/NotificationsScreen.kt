@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -23,6 +25,8 @@ import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.NotificationReason
 import com.kingzcheung.kithub.domain.model.NotificationThread
 import com.kingzcheung.kithub.presentation.ui.components.*
+import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kingzcheung.kithub.presentation.viewmodel.NotificationsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,6 +37,9 @@ fun NotificationsScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val strings = LocalStrings.current
+    val density = LocalDensity.current
+    val navBarBottom = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
     var showMarkAllDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     
@@ -50,30 +57,16 @@ fun NotificationsScreen(
         }
     }
     
+    val topBarHeight = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + 64.dp
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(strings.getNotifications(context)) },
-                actions = {
-                    IconButton(onClick = { viewModel.toggleShowAll() }) {
-                        Icon(
-                            imageVector = if (state.showAll) Icons.Default.FilterList else Icons.Default.FilterAlt,
-                            contentDescription = if (state.showAll) strings.getShowUnreadOnly(context) else strings.getShowAll(context)
-                        )
-                    }
-                    IconButton(onClick = { showMarkAllDialog = true }) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = strings.getMarkAllRead(context))
-                    }
-                }
-            )
-        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
+        Box(Modifier.fillMaxSize()) {
         if (state.loading && state.notifications.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(top = topBarHeight),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -82,12 +75,12 @@ fun NotificationsScreen(
             ErrorState(
                 message = state.error ?: strings.getUnknown(context),
                 onRetry = { viewModel.loadNotifications() },
-                modifier = Modifier.padding(paddingValues)
+                modifier = Modifier.padding(top = topBarHeight)
             )
         } else if (state.notifications.isEmpty()) {
             EmptyState(
                 message = if (state.showAll) strings.getNoResults(context) else strings.getNoUnreadNotifications(context),
-                modifier = Modifier.padding(paddingValues),
+                modifier = Modifier.padding(top = topBarHeight),
                 action = {
                     if (!state.showAll) {
                         TextButton(onClick = { viewModel.toggleShowAll() }) {
@@ -100,8 +93,14 @@ fun NotificationsScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(16.dp),
+                    .layerBackdrop(listBackdrop)
+                    .padding(top = 0.dp),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    top = topBarHeight,
+                    end = 16.dp,
+                    bottom = 96.dp + navBarBottom
+                ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(state.notifications, key = { it.id }) { notification ->
@@ -133,6 +132,44 @@ fun NotificationsScreen(
                     }
                 }
             }
+        }
+
+        // 液态玻璃顶栏：从 y=0 铺满（含状态栏），整体模糊、顶部不透明向下渐隐
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(topBarHeight)
+                .align(Alignment.TopStart)
+                .glassBar(
+                    backdrop = listBackdrop,
+                    shape = { RoundedCornerShape(0.dp) },
+                    lensEnabled = false,
+                    gradientSurface = true
+                )
+        )
+        TopAppBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopStart)
+                .statusBarsPadding(),
+            windowInsets = WindowInsets(0),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent
+            ),
+            title = { Text(strings.getNotifications(context)) },
+            actions = {
+                IconButton(onClick = { viewModel.toggleShowAll() }) {
+                    Icon(
+                        imageVector = if (state.showAll) Icons.Default.FilterList else Icons.Default.FilterAlt,
+                        contentDescription = if (state.showAll) strings.getShowUnreadOnly(context) else strings.getShowAll(context)
+                    )
+                }
+                IconButton(onClick = { showMarkAllDialog = true }) {
+                    Icon(Icons.Default.CheckCircle, contentDescription = strings.getMarkAllRead(context))
+                }
+            }
+        )
         }
     }
     

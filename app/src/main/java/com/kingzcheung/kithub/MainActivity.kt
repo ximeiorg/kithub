@@ -136,7 +136,7 @@ fun KithubApp() {
                 val navController = rememberNavController()
                 val authViewModel: AuthViewModel = hiltViewModel()
                 val authState by authViewModel.state.collectAsState()
-                
+
                 NavHost(
                     navController = navController,
                     startDestination = if (authState.isAuthenticated) "main" else "auth",

@@ -26,6 +26,7 @@ commonmark = "0.21.0"
 jetbrainsMarkdown = "0.7.3"
 commonmarkGfmTables = "0.21.0"
 markwon = "4.6.2"
+backdrop = "2.0.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -73,6 +74,7 @@ markwon-ext-tables = { group = "io.noties.markwon", name = "ext-tables", version
 markwon-html = { group = "io.noties.markwon", name = "html", version.ref = "markwon" }
 markwon-image-okhttp = { group = "io.noties.markwon", name = "image-okhttp", version.ref = "markwon" }
 markwon-syntax-highlight = { group = "io.noties.markwon", name = "syntax-highlight", version.ref = "markwon" }
+backdrop = { group = "io.github.kyant0", name = "backdrop", version.ref = "backdrop" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

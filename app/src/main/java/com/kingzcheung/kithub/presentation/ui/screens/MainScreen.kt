@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Explore
 import androidx.compose.material.icons.twotone.Home
@@ -29,6 +30,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.kingzcheung.kithub.LocalStrings
+import com.kingzcheung.kithub.presentation.ui.components.glassBar
+import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 
 sealed class BottomNavItem(
     val route: String,
@@ -62,31 +66,16 @@ fun MainScreen(
     
     val shouldShowBottomBar = currentRoute in navItems.map { it.route }
     
-    Scaffold(
-        bottomBar = {
-            if (shouldShowBottomBar) {
-                BottomNavigationBar(
-                    items = navItems,
-                    currentRoute = currentRoute,
-                    onItemClick = { item ->
-                        if (currentRoute != item.route) {
-                            navController.navigate(item.route) {
-                                popUpTo(navController.graph.startDestinationRoute ?: "home") {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
-                    }
-                )
-            }
-        }
-    ) { paddingValues ->
+    // 只记录导航内容；玻璃底栏在录制层之外采样，避免自引用循环
+    val navBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
+    
+    Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = BottomNavItem.Home.route,
-            modifier = Modifier.padding(paddingValues)
+            modifier = Modifier
+                .fillMaxSize()
+                .layerBackdrop(navBackdrop)
         ) {
             composable(BottomNavItem.Home.route) {
                 HomeScreen(
@@ -156,6 +145,34 @@ fun MainScreen(
                 )
             }
         }
+
+        // 液态玻璃悬浮底栏：内容在条下方滚动，产生折射/模糊效果
+        if (shouldShowBottomBar) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .fillMaxWidth()
+            ) {
+                BottomNavigationBar(
+                    items = navItems,
+                    currentRoute = currentRoute,
+                    backdrop = navBackdrop,
+                    onItemClick = { item ->
+                        if (currentRoute != item.route) {
+                            navController.navigate(item.route) {
+                                popUpTo(navController.graph.startDestinationRoute ?: "home") {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    }
+                )
+            }
+        }
     }
 }
 
@@ -163,39 +180,40 @@ fun MainScreen(
 fun BottomNavigationBar(
     items: List<BottomNavItem>,
     currentRoute: String?,
+    backdrop: com.kyant.backdrop.Backdrop?,
     onItemClick: (BottomNavItem) -> Unit
 ) {
     val context = LocalContext.current
     val strings = LocalStrings.current
     
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest
-    ) {
-        Column {
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .glassBar(
+                backdrop = backdrop,
+                shape = { RoundedCornerShape(28.dp) },
+                tint = MaterialTheme.colorScheme.surface,
+                tintAlpha = 0.55f
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(72.dp)
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                items.forEach { item ->
-                    val isSelected = currentRoute == item.route
-                    
-                    BottomNavItemView(
-                        item = item,
-                        isSelected = isSelected,
-                        onClick = { onItemClick(item) },
-                        context = context,
-                        strings = strings
-                    )
-                }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEach { item ->
+                val isSelected = currentRoute == item.route
+                
+                BottomNavItemView(
+                    item = item,
+                    isSelected = isSelected,
+                    onClick = { onItemClick(item) },
+                    context = context,
+                    strings = strings
+                )
             }
         }
     }

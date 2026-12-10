@@ -95,6 +95,9 @@ dependencies {
     implementation(libs.markwon.ext.tables)
     implementation(libs.markwon.html)
 
+    // 液态玻璃背景效果（Android 12+ 生效，lens 需 13+）
+    implementation(libs.backdrop)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")

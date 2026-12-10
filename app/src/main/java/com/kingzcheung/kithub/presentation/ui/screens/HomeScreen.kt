@@ -20,6 +20,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -29,6 +31,9 @@ import com.kingzcheung.kithub.domain.model.Event
 import com.kingzcheung.kithub.domain.model.Repository
 import com.kingzcheung.kithub.domain.model.EventType
 import com.kingzcheung.kithub.presentation.ui.components.RepositoryCard
+import com.kingzcheung.kithub.presentation.ui.components.glassBar
+import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kingzcheung.kithub.presentation.ui.components.formatRelativeTime
 import com.kingzcheung.kithub.presentation.viewmodel.HomeViewModel
 
@@ -47,6 +52,9 @@ fun HomeScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val strings = LocalStrings.current
+    val density = LocalDensity.current
+    val navBarBottom = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
     
     LaunchedEffect(isRefreshing) {
         if (isRefreshing) {
@@ -60,45 +68,13 @@ fun HomeScreen(
         }
     }
     
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        state.user?.let { user ->
-                            AsyncImage(
-                                model = user.avatarUrl,
-                                contentDescription = user.login,
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape),
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = user.login,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onNavigateToSearch) {
-                        Icon(Icons.Default.Search, contentDescription = strings.getSearch(context))
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+    val topBarHeight = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + 64.dp
+    Box(Modifier.fillMaxSize()) {
         if (state.loading && state.events.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(top = topBarHeight),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -110,11 +86,18 @@ fun HomeScreen(
                 state = pullToRefreshState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
+                    .padding(top = 0.dp)
             ) {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .layerBackdrop(listBackdrop),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        top = topBarHeight,
+                        end = 16.dp,
+                        bottom = 96.dp + navBarBottom
+                    ),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item {
@@ -219,6 +202,59 @@ fun HomeScreen(
                 }
             }
         }
+
+        // 液态玻璃顶栏：从 y=0 铺满（含状态栏区域），整体模糊、顶部不透明向下渐隐
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(topBarHeight)
+                .align(Alignment.TopStart)
+                .glassBar(
+                    backdrop = listBackdrop,
+                    shape = { RoundedCornerShape(0.dp) },
+                    lensEnabled = false,
+                    gradientSurface = true
+                )
+        )
+        TopAppBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopStart)
+                .statusBarsPadding(),
+            windowInsets = WindowInsets(0),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent
+            ),
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    state.user?.let { user ->
+                        AsyncImage(
+                            model = user.avatarUrl,
+                            contentDescription = user.login,
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = user.login,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            },
+            actions = {
+                IconButton(onClick = onNavigateToSearch) {
+                    Icon(Icons.Default.Search, contentDescription = strings.getSearch(context))
+                }
+            }
+        )
     }
 }
 

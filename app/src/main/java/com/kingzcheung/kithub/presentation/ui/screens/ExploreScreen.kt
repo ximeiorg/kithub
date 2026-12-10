@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -30,6 +32,9 @@ import com.kingzcheung.kithub.presentation.ui.components.ErrorState
 import com.kingzcheung.kithub.presentation.ui.components.LanguageBadge
 import com.kingzcheung.kithub.presentation.ui.components.UserAvatar
 import com.kingzcheung.kithub.presentation.ui.components.formatRelativeTime
+import com.kingzcheung.kithub.presentation.ui.components.glassBar
+import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kingzcheung.kithub.presentation.viewmodel.ExploreViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,6 +47,9 @@ fun ExploreScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val strings = LocalStrings.current
+    val density = LocalDensity.current
+    val navBarBottom = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
+    val listBackdrop = rememberGlassLayerBackdrop(MaterialTheme.colorScheme.background)
     val listState = rememberLazyListState()
     val pullToRefreshState = rememberPullToRefreshState()
     var isRefreshing by remember { mutableStateOf(false) }
@@ -67,18 +75,13 @@ fun ExploreScreen(
             }
     }
     
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(strings.getExplore(context)) }
-            )
-        }
-    ) { paddingValues ->
+    val topBarHeight = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + 64.dp
+    Box(Modifier.fillMaxSize()) {
         if (state.loading && state.events.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(top = topBarHeight),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -87,13 +90,13 @@ fun ExploreScreen(
             ErrorState(
                 message = state.error ?: strings.getUnknown(context),
                 onRetry = { viewModel.loadEvents() },
-                modifier = Modifier.padding(paddingValues)
+                modifier = Modifier.padding(top = topBarHeight)
             )
         } else if (state.events.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(top = topBarHeight),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -125,12 +128,19 @@ fun ExploreScreen(
                 state = pullToRefreshState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
+                    .padding(top = 0.dp)
             ) {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .layerBackdrop(listBackdrop),
                     state = listState,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        top = topBarHeight,
+                        end = 16.dp,
+                        bottom = 96.dp + navBarBottom
+                    ),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(state.events, key = { it.id }) { event ->
@@ -170,6 +180,32 @@ fun ExploreScreen(
                 }
             }
         }
+
+        // 液态玻璃顶栏：从 y=0 铺满（含状态栏），整体模糊、顶部不透明向下渐隐
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(topBarHeight)
+                .align(Alignment.TopStart)
+                .glassBar(
+                    backdrop = listBackdrop,
+                    shape = { RoundedCornerShape(0.dp) },
+                    lensEnabled = false,
+                    gradientSurface = true
+                )
+        )
+        TopAppBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopStart)
+                .statusBarsPadding(),
+            windowInsets = WindowInsets(0),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent
+            ),
+            title = { Text(strings.getExplore(context)) }
+        )
     }
 }
 
