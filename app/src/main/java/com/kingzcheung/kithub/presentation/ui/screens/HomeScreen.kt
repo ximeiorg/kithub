@@ -11,14 +11,13 @@ import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,18 +44,19 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val pullToRefreshState = rememberPullToRefreshState()
+    var isRefreshing by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val strings = LocalStrings.current
     
-    LaunchedEffect(pullToRefreshState.isRefreshing) {
-        if (pullToRefreshState.isRefreshing) {
+    LaunchedEffect(isRefreshing) {
+        if (isRefreshing) {
             viewModel.refresh()
         }
     }
     
     LaunchedEffect(state.loading) {
         if (!state.loading) {
-            pullToRefreshState.endRefresh()
+            isRefreshing = false
         }
     }
     
@@ -104,11 +104,13 @@ fun HomeScreen(
                 CircularProgressIndicator()
             }
         } else {
-            Box(
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = { isRefreshing = true },
+                state = pullToRefreshState,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .nestedScroll(pullToRefreshState.nestedScrollConnection)
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -215,12 +217,6 @@ fun HomeScreen(
                         }
                     }
                 }
-                
-                PullToRefreshContainer(
-                    state = pullToRefreshState,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    contentColor = MaterialTheme.colorScheme.primary
-                )
             }
         }
     }

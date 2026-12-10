@@ -129,7 +129,7 @@ fun createMaterial3Markwon(
                         else -> 13f
                     }
                     val textSizePx = (textSize * density).toInt()
-                    arrayOf(
+                    arrayOf<android.text.style.MetricAffectingSpan>(
                         android.text.style.AbsoluteSizeSpan(textSizePx),
                         android.text.style.StyleSpan(Typeface.BOLD)
                     )
