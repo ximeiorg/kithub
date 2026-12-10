@@ -206,6 +206,7 @@
     <string name="staff">员工</string>
     <string name="anonymous">匿名</string>
     <string name="commits_count">%d 次提交</string>
+    <string name="commits_label">次提交</string>
     <string name="assets_format">附件 (%d)</string>
     <string name="pre_release">预发布</string>
     <string name="binary_file">二进制文件</string>

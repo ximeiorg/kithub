@@ -298,6 +298,8 @@ object Strings {
     
     fun getCommitsCount(context: Context, count: Int): String = context.getString(R.string.commits_count, count)
     
+    fun getCommitsLabel(context: Context): String = context.getString(R.string.commits_label)
+    
     fun getAssetsFormat(context: Context, count: Int): String = context.getString(R.string.assets_format, count)
     
     fun getPreRelease(context: Context): String = context.getString(R.string.pre_release)

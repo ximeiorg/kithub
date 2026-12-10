@@ -206,6 +206,7 @@
     <string name="staff">STAFF</string>
     <string name="anonymous">Anonymous</string>
     <string name="commits_count">%d commits</string>
+    <string name="commits_label">commits</string>
     <string name="assets_format">Assets (%d)</string>
     <string name="pre_release">Pre-release</string>
     <string name="binary_file">Binary file</string>

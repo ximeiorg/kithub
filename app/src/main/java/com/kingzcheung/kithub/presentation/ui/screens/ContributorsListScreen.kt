@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -77,6 +78,7 @@ fun ContributorsListScreen(
                 }
             }
         } else {
+            val maxContributions = state.contributors.maxOf { it.contributions }
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -108,6 +110,7 @@ fun ContributorsListScreen(
                 ) { contributor ->
                     ContributorCard(
                         contributor = contributor,
+                        maxContributions = maxContributions,
                         onClick = { onNavigateToUser(contributor.login) },
                         strings = strings,
                         context = context
@@ -177,6 +180,7 @@ fun ContributorsListScreen(
 @Composable
 fun ContributorCard(
     contributor: Contributor,
+    maxContributions: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     strings: com.kingzcheung.kithub.util.Strings,
@@ -184,7 +188,6 @@ fun ContributorCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         onClick = onClick,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -193,16 +196,16 @@ fun ContributorCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             UserAvatar(
                 avatarUrl = contributor.avatarUrl,
-                size = 48
+                size = 44
             )
-            
-            Spacer(modifier = Modifier.width(16.dp))
-            
+
+            Spacer(modifier = Modifier.width(12.dp))
+
             Column(
                 modifier = Modifier.weight(1f)
             ) {
@@ -212,11 +215,12 @@ fun ContributorCard(
                     Text(
                         text = contributor.login,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
-                    
+
                     if (contributor.siteAdmin) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Surface(
                             shape = MaterialTheme.shapes.small,
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
@@ -229,9 +233,9 @@ fun ContributorCard(
                             )
                         }
                     }
-                    
+
                     if (contributor.type == "Anonymous") {
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Surface(
                             shape = MaterialTheme.shapes.small,
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -245,22 +249,45 @@ fun ContributorCard(
                         }
                     }
                 }
-                
-                Spacer(modifier = Modifier.height(4.dp))
-                
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // 贡献比例条：相对最多贡献者的占比，一眼看出头部/长尾
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    val fraction = if (maxContributions > 0) {
+                        (contributor.contributions.toFloat() / maxContributions)
+                    } else 0f
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(fraction.coerceIn(0.02f, 1f))
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // 右侧：贡献数 + 单位
+            Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = strings.getCommitsCount(context, contributor.contributions),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = String.format("%,d", contributor.contributions),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = strings.getCommitsLabel(context),
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            
-            Icon(
-                Icons.Default.ChevronRight,
-                contentDescription = strings.getViewProfile(context),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                modifier = Modifier.size(24.dp)
-            )
         }
     }
 }
