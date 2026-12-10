@@ -1,0 +1,103 @@
+name: Release APK
+
+# 发布 Release 时自动构建签名 APK 并附到 Release 页面。
+# 签名优先级：
+#   1. Secrets（ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD /
+#      ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD）—— 正式签名
+#   2. 仓库内 ci/debug.keystore（调试密钥，保证各版本签名一致可覆盖安装）
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要附加 APK 的 Release tag（留空则只构建并上传 artifact）'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-release-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build release APK (unsigned)
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Resolve signing credentials
+        id: sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ci.keystore"
+            {
+              echo "ks=$RUNNER_TEMP/ci.keystore"
+              echo "ks_pass=$KEYSTORE_PASSWORD"
+              echo "key_alias=$KEY_ALIAS"
+              echo "key_pass=$KEY_PASSWORD"
+            } >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo "ks=ci/debug.keystore"
+              echo "ks_pass=android"
+              echo "key_alias=androiddebugkey"
+              echo "key_pass=android"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sign APK
+        env:
+          KS: ${{ steps.sign.outputs.ks }}
+          KS_PASS: ${{ steps.sign.outputs.ks_pass }}
+          KEY_ALIAS: ${{ steps.sign.outputs.key_alias }}
+          KEY_PASS: ${{ steps.sign.outputs.key_pass }}
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1)"
+          test -x "$APKSIGNER" || { echo "apksigner not found"; exit 1; }
+          "$APKSIGNER" sign \
+            --ks "$KS" \
+            --ks-pass "pass:$KS_PASS" \
+            --key-pass "pass:$KEY_PASS" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --out "$RUNNER_TEMP/kithub-release.apk" \
+            app/build/outputs/apk/release/app-release-unsigned.apk
+          "$APKSIGNER" verify --print-certs "$RUNNER_TEMP/kithub-release.apk" | head -5
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kithub-release-apk
+          path: ${{ runner.temp }}/kithub-release.apk
+
+      - name: Attach APK to release
+        if: github.event_name == 'release' || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          FINAL="kithub-${TAG}-release.apk"
+          cp "$RUNNER_TEMP/kithub-release.apk" "$FINAL"
+          gh release upload "$TAG" "$FINAL" --clobber
