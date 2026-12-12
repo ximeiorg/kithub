@@ -43,8 +43,8 @@ android {
         applicationId = "com.kingzcheung.kithub"
         minSdk = 24
         targetSdk = 35
-        versionCode = 20261210
-        versionName = "0.1.0"
+        versionCode = 20261212
+        versionName = "0.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
