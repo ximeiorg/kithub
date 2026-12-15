@@ -30,6 +30,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.kingzcheung.kithub.LocalStrings
+import com.kingzcheung.kithub.domain.model.NotificationThread
 import com.kingzcheung.kithub.presentation.ui.components.glassBar
 import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -52,6 +53,7 @@ fun MainScreen(
     onNavigateToRepository: (String, String) -> Unit,
     onNavigateToUser: (String) -> Unit,
     onNavigateToIssue: (String, String, Int) -> Unit,
+    onNavigateToSubject: (NotificationThread) -> Unit,
     onLogout: () -> Unit
 ) {
     val navItems = listOf(
@@ -95,7 +97,7 @@ fun MainScreen(
                 )
             }
             composable(BottomNavItem.Notifications.route) {
-                NotificationsScreen()
+                NotificationsScreen(onNavigateToSubject = onNavigateToSubject)
             }
             composable(BottomNavItem.Explore.route) {
                 ExploreScreen(

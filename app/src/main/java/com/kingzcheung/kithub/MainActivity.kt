@@ -41,6 +41,8 @@ import com.kingzcheung.kithub.presentation.ui.screens.*
 import com.kingzcheung.kithub.presentation.viewmodel.AuthViewModel
 import com.kingzcheung.kithub.presentation.viewmodel.SettingsViewModel
 import com.kingzcheung.kithub.util.ErrorNotifier
+import com.kingzcheung.kithub.util.NotificationDestination
+import com.kingzcheung.kithub.util.notificationDestination
 import com.kingzcheung.kithub.data.store.SettingsStore
 import com.kingzcheung.kithub.util.LocaleHelper
 import com.kingzcheung.kithub.util.Strings
@@ -195,6 +197,19 @@ fun KithubApp() {
                             },
                             onNavigateToIssue = { owner, repo, number ->
                                 navController.navigate("issue/$owner/$repo/$number")
+                            },
+                            onNavigateToSubject = { thread ->
+                                when (val destination = notificationDestination(thread.subject)) {
+                                    is NotificationDestination.Issue ->
+                                        navController.navigate("issue/${destination.owner}/${destination.repo}/${destination.number}")
+                                    is NotificationDestination.PullRequest ->
+                                        navController.navigate("pr/${destination.owner}/${destination.repo}/${destination.number}")
+                                    is NotificationDestination.Web ->
+                                        openUrl(context, destination.url)
+                                    // Release 在 NotificationsScreen 内解析 html_url 后直接开浏览器；
+                                    // Unsupported（如 CheckSuite）无可用链接，不跳转
+                                    else -> {}
+                                }
                             },
                             onLogout = {
                                 authViewModel.logout()

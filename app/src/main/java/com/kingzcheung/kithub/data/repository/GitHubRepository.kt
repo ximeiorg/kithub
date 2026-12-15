@@ -212,4 +212,11 @@ class ReleaseRepository @Inject constructor(
         page: Int = 1
     ): List<Release> =
         api.getReleases(owner, repo, page = page).map { it.toDomain() }
+
+    suspend fun getRelease(
+        owner: String,
+        repo: String,
+        releaseId: Long
+    ): Release =
+        api.getRelease(owner, repo, releaseId).toDomain()
 }

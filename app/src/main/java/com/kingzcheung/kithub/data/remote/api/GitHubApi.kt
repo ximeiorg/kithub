@@ -284,6 +284,13 @@ interface GitHubApi {
         @Query("per_page") perPage: Int = 30,
         @Query("page") page: Int = 1
     ): List<ReleaseDto>
+
+    @GET("repos/{owner}/{repo}/releases/{id}")
+    suspend fun getRelease(
+        @Path("owner") owner: String,
+        @Path("repo") repo: String,
+        @Path("id") releaseId: Long
+    ): ReleaseDto
 }
 
 interface GitHubAuthApi {
