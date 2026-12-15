@@ -36,7 +36,12 @@ data class RepositoryDto(
     @SerializedName("open_issues") val openIssues: Int = 0,
     val watchers: Int = 0,
     @SerializedName("default_branch") val defaultBranch: String? = "main",
-    val permissions: RepoPermissionsDto? = null
+    val permissions: RepoPermissionsDto? = null,
+    // 可空：pulls 端点的嵌套 base.repo 不带这三个键（Gson Unsafe 不走 Kotlin 默认值，
+    // 非空 Boolean 缺键会得 false 导致合并方式选项全部隐藏），缺失时由 toDomain 回退 true
+    @SerializedName("allow_squash_merge") val allowSquashMerge: Boolean? = null,
+    @SerializedName("allow_merge_commit") val allowMergeCommit: Boolean? = null,
+    @SerializedName("allow_rebase_merge") val allowRebaseMerge: Boolean? = null
 ) {
     fun toDomain(): Repository = Repository(
         id = id,
@@ -71,7 +76,10 @@ data class RepositoryDto(
         openIssues = openIssues,
         watchers = watchers,
         defaultBranch = defaultBranch ?: "main",
-        permissions = permissions?.toDomain()
+        permissions = permissions?.toDomain(),
+        allowSquashMerge = allowSquashMerge ?: true,
+        allowMergeCommit = allowMergeCommit ?: true,
+        allowRebaseMerge = allowRebaseMerge ?: true
     )
 }
 

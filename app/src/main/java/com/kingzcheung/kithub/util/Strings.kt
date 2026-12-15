@@ -371,6 +371,22 @@ object Strings {
     
     fun getReviewsFormat(context: Context, count: Int): String = context.getString(R.string.reviews_format, count)
     
+    fun getMergePullRequest(context: Context): String = context.getString(R.string.merge_pull_request)
+    
+    fun getMergeSquash(context: Context): String = context.getString(R.string.merge_squash)
+    
+    fun getMergeCommit(context: Context): String = context.getString(R.string.merge_commit)
+    
+    fun getMergeRebase(context: Context): String = context.getString(R.string.merge_rebase)
+    
+    fun getMergeStateConflicts(context: Context): String = context.getString(R.string.merge_state_conflicts)
+    
+    fun getMergeStateBlocked(context: Context): String = context.getString(R.string.merge_state_blocked)
+    
+    fun getMergeStateUnstable(context: Context): String = context.getString(R.string.merge_state_unstable)
+    
+    fun getMergeStateBehind(context: Context): String = context.getString(R.string.merge_state_behind)
+    
     fun getRefresh(context: Context): String = context.getString(R.string.refresh)
     
     fun getFilter(context: Context): String = context.getString(R.string.filter)

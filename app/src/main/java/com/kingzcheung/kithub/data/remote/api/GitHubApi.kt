@@ -101,6 +101,39 @@ interface GitHubApi {
         @Path("repo") repo: String,
         @Path("number") number: Int
     ): PullRequestDto
+
+    @GET("repos/{owner}/{repo}/issues/{number}/comments")
+    suspend fun getIssueComments(
+        @Path("owner") owner: String,
+        @Path("repo") repo: String,
+        @Path("number") number: Int,
+        @Query("per_page") perPage: Int = 100,
+        @Query("page") page: Int = 1
+    ): List<IssueCommentDto>
+
+    @GET("repos/{owner}/{repo}/pulls/{number}/files")
+    suspend fun getPullRequestFiles(
+        @Path("owner") owner: String,
+        @Path("repo") repo: String,
+        @Path("number") number: Int,
+        @Query("per_page") perPage: Int = 100,
+        @Query("page") page: Int = 1
+    ): List<PrFileDto>
+
+    @PUT("repos/{owner}/{repo}/pulls/{number}/merge")
+    suspend fun mergePullRequest(
+        @Path("owner") owner: String,
+        @Path("repo") repo: String,
+        @Path("number") number: Int,
+        @Body body: MergePullRequestRequest
+    ): Response<MergeResultDto>
+
+    @GET("repos/{owner}/{repo}/commits/{ref}/check-runs")
+    suspend fun getCheckRuns(
+        @Path("owner") owner: String,
+        @Path("repo") repo: String,
+        @Path("ref") ref: String
+    ): CheckRunsDto
     
     @GET("repos/{owner}/{repo}/commits")
     suspend fun getCommits(

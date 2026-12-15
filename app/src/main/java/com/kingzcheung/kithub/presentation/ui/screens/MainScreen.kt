@@ -24,6 +24,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -33,6 +37,7 @@ import com.kingzcheung.kithub.LocalStrings
 import com.kingzcheung.kithub.domain.model.NotificationThread
 import com.kingzcheung.kithub.presentation.ui.components.glassBar
 import com.kingzcheung.kithub.presentation.ui.components.rememberGlassLayerBackdrop
+import com.kingzcheung.kithub.presentation.viewmodel.NotificationsBadgeViewModel
 import com.kyant.backdrop.backdrops.layerBackdrop
 
 sealed class BottomNavItem(
@@ -53,6 +58,7 @@ fun MainScreen(
     onNavigateToRepository: (String, String) -> Unit,
     onNavigateToUser: (String) -> Unit,
     onNavigateToIssue: (String, String, Int) -> Unit,
+    onNavigateToPullRequest: (String, String, Int) -> Unit,
     onNavigateToSubject: (NotificationThread) -> Unit,
     onLogout: () -> Unit
 ) {
@@ -65,6 +71,19 @@ fun MainScreen(
     
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    // 底栏通知角标：回前台 + 离开通知 tab 时刷新未读数
+    val badgeViewModel: NotificationsBadgeViewModel = hiltViewModel()
+    val badgeState by badgeViewModel.state.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner, badgeViewModel) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            badgeViewModel.refresh()
+        }
+    }
+    LaunchedEffect(currentRoute) {
+        if (currentRoute != BottomNavItem.Notifications.route) badgeViewModel.refresh()
+    }
     
     val shouldShowBottomBar = currentRoute in navItems.map { it.route }
     
@@ -143,7 +162,7 @@ fun MainScreen(
             }
             composable("prs") {
                 PullRequestsListScreen(
-                    onNavigateToPullRequest = onNavigateToIssue
+                    onNavigateToPullRequest = onNavigateToPullRequest
                 )
             }
         }
@@ -161,6 +180,8 @@ fun MainScreen(
                     items = navItems,
                     currentRoute = currentRoute,
                     backdrop = navBackdrop,
+                    badgeCount = badgeState.unreadCount,
+                    badgeOverflow = badgeState.overflow,
                     onItemClick = { item ->
                         if (currentRoute != item.route) {
                             navController.navigate(item.route) {
@@ -183,6 +204,8 @@ fun BottomNavigationBar(
     items: List<BottomNavItem>,
     currentRoute: String?,
     backdrop: com.kyant.backdrop.Backdrop?,
+    badgeCount: Int = 0,
+    badgeOverflow: Boolean = false,
     onItemClick: (BottomNavItem) -> Unit
 ) {
     val context = LocalContext.current
@@ -208,11 +231,13 @@ fun BottomNavigationBar(
         ) {
             items.forEach { item ->
                 val isSelected = currentRoute == item.route
-                
+
                 BottomNavItemView(
                     item = item,
                     isSelected = isSelected,
                     onClick = { onItemClick(item) },
+                    badgeCount = if (item == BottomNavItem.Notifications) badgeCount else 0,
+                    badgeOverflow = badgeOverflow,
                     context = context,
                     strings = strings
                 )
@@ -226,6 +251,8 @@ fun BottomNavItemView(
     item: BottomNavItem,
     isSelected: Boolean,
     onClick: () -> Unit,
+    badgeCount: Int = 0,
+    badgeOverflow: Boolean = false,
     context: android.content.Context,
     strings: com.kingzcheung.kithub.util.Strings
 ) {
@@ -298,12 +325,32 @@ fun BottomNavItemView(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = item.icon,
-                contentDescription = title,
-                tint = iconColor,
-                modifier = Modifier.size(24.dp)
-            )
+            Box {
+                Icon(
+                    imageVector = item.icon,
+                    contentDescription = title,
+                    tint = iconColor,
+                    modifier = Modifier.size(24.dp)
+                )
+
+                // 未读角标：图标右上角小圆泡
+                if (badgeCount > 0) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = 6.dp, y = (-6).dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary
+                    ) {
+                        Text(
+                            text = if (badgeOverflow) "50+" else badgeCount.toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                        )
+                    }
+                }
+            }
             
             AnimatedVisibility(
                 visible = isSelected,

@@ -33,7 +33,10 @@ data class Repository(
     val openIssues: Int = 0,
     val watchers: Int = 0,
     val defaultBranch: String = "main",
-    val permissions: RepoPermissions? = null
+    val permissions: RepoPermissions? = null,
+    val allowSquashMerge: Boolean = true,
+    val allowMergeCommit: Boolean = true,
+    val allowRebaseMerge: Boolean = true
 )
 
 data class RepoPermissions(

@@ -286,4 +286,12 @@
     <string name="theme_color_teal">청록</string>
     <string name="theme_color_orange">주황</string>
     <string name="theme_color_pink">분홍</string>
+    <string name="merge_pull_request">PR 병합</string>
+    <string name="merge_squash">스쿼시 후 병합</string>
+    <string name="merge_commit">병합 커밋 생성</string>
+    <string name="merge_rebase">리베이스 후 병합</string>
+    <string name="merge_state_conflicts">이 브랜치에 충돌이 있습니다. 해결해야 합니다.</string>
+    <string name="merge_state_blocked">브랜치 보호 또는 필수 리뷰로 병합이 차단되어 있습니다.</string>
+    <string name="merge_state_unstable">일부 체크가 아직 통과하지 않았습니다.</string>
+    <string name="merge_state_behind">기본 브랜치에 새 커밋이 있습니다. 브랜치 업데이트를 고려하세요.</string>
 </resources>

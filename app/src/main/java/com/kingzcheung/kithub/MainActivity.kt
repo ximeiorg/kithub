@@ -198,6 +198,9 @@ fun KithubApp() {
                             onNavigateToIssue = { owner, repo, number ->
                                 navController.navigate("issue/$owner/$repo/$number")
                             },
+                            onNavigateToPullRequest = { owner, repo, number ->
+                                navController.navigate("pr/$owner/$repo/$number")
+                            },
                             onNavigateToSubject = { thread ->
                                 when (val destination = notificationDestination(thread.subject)) {
                                     is NotificationDestination.Issue ->
@@ -399,6 +402,22 @@ fun KithubApp() {
                             onNavigateToUser = { username ->
                                 navController.navigate("user/$username")
                             },
+                            onNavigateBack = { navController.navigateUp() },
+                            onNavigateToPrFiles = { owner, repo, number ->
+                                navController.navigate("pr_files/$owner/$repo/$number")
+                            }
+                        )
+                    }
+
+                    composable(
+                        "pr_files/{owner}/{repo}/{number}",
+                        arguments = listOf(
+                            navArgument("owner") { type = NavType.StringType },
+                            navArgument("repo") { type = NavType.StringType },
+                            navArgument("number") { type = NavType.IntType }
+                        )
+                    ) {
+                        PrFilesScreen(
                             onNavigateBack = { navController.navigateUp() }
                         )
                     }

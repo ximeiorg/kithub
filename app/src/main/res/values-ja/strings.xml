@@ -286,4 +286,12 @@
     <string name="theme_color_teal">ティール</string>
     <string name="theme_color_orange">オレンジ</string>
     <string name="theme_color_pink">ピンク</string>
+    <string name="merge_pull_request">Pull request をマージ</string>
+    <string name="merge_squash">スクアッシュしてマージ</string>
+    <string name="merge_commit">マージコミットを作成</string>
+    <string name="merge_rebase">リベースしてマージ</string>
+    <string name="merge_state_conflicts">このブランチには競合があり、解決が必要です。</string>
+    <string name="merge_state_blocked">マージがブランチ保護または必須レビューでブロックされています。</string>
+    <string name="merge_state_unstable">一部のチェックがまだ通過していません。</string>
+    <string name="merge_state_behind">ベースブランチに新しいコミットがあります。ブランチの更新を検討してください。</string>
 </resources>

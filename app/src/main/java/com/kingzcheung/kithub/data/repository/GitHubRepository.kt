@@ -3,6 +3,7 @@ package com.kingzcheung.kithub.data.repository
 import com.kingzcheung.kithub.data.remote.api.GitHubApi
 import com.kingzcheung.kithub.data.remote.api.SearchResult
 import com.kingzcheung.kithub.data.remote.dto.MarkReadRequest
+import com.kingzcheung.kithub.data.remote.dto.MergePullRequestRequest
 import com.kingzcheung.kithub.domain.model.*
 import retrofit2.HttpException
 import retrofit2.Response
@@ -114,6 +115,9 @@ class IssueRepository @Inject constructor(
     
     suspend fun createIssue(owner: String, repo: String, title: String, body: String?): Issue =
         api.createIssue(owner, repo, com.kingzcheung.kithub.data.remote.api.CreateIssueRequest(title, body)).toDomain()
+
+    suspend fun getComments(owner: String, repo: String, number: Int, page: Int = 1): List<IssueComment> =
+        api.getIssueComments(owner, repo, number, page = page).map { it.toDomain() }
     
     suspend fun searchIssues(query: String, page: Int = 1): SearchResult<Issue> {
         val result = api.searchIssues(query, page = page)
@@ -134,6 +138,36 @@ class PullRequestRepository @Inject constructor(
     
     suspend fun getPullRequest(owner: String, repo: String, number: Int): PullRequest =
         api.getPullRequest(owner, repo, number).toDomain()
+
+    suspend fun getFiles(owner: String, repo: String, number: Int, page: Int = 1): List<PrFileChange> =
+        api.getPullRequestFiles(owner, repo, number, page = page).map { it.toDomain() }
+
+    suspend fun getCheckRunsSummary(owner: String, repo: String, sha: String): CheckRunsSummary =
+        api.getCheckRuns(owner, repo, sha).toSummary()
+
+    /**
+     * 合并 PR。成功返回 (true, GitHub message)；不可合并（405 等）返回 (false, message)。
+     */
+    suspend fun mergePullRequest(
+        owner: String,
+        repo: String,
+        number: Int,
+        commitTitle: String,
+        mergeMethod: String
+    ): Pair<Boolean, String> {
+        val response = api.mergePullRequest(
+            owner,
+            repo,
+            number,
+            MergePullRequestRequest(commitTitle, mergeMethod)
+        )
+        val body = response.body()
+        return if (response.isSuccessful) {
+            Pair(body?.merged ?: true, body?.message?.takeIf { it.isNotEmpty() } ?: "Pull Request successfully merged.")
+        } else {
+            Pair(false, body?.message?.takeIf { it.isNotEmpty() } ?: "Merge failed (${response.code()})")
+        }
+    }
 }
 
 @Singleton

@@ -286,4 +286,12 @@
     <string name="theme_color_teal">青色</string>
     <string name="theme_color_orange">橙色</string>
     <string name="theme_color_pink">粉色</string>
+    <string name="merge_pull_request">合併 Pull Request</string>
+    <string name="merge_squash">Squash 並合併</string>
+    <string name="merge_commit">建立合併提交</string>
+    <string name="merge_rebase">Rebase 並合併</string>
+    <string name="merge_state_conflicts">該分支存在衝突，需要先解決。</string>
+    <string name="merge_state_blocked">合併被分支保護或必要的評審攔截。</string>
+    <string name="merge_state_unstable">部分檢查尚未通過。</string>
+    <string name="merge_state_behind">基礎分支有新提交，建議更新分支。</string>
 </resources>

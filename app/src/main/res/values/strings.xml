@@ -286,4 +286,12 @@
     <string name="theme_color_teal">Teal</string>
     <string name="theme_color_orange">Orange</string>
     <string name="theme_color_pink">Pink</string>
+    <string name="merge_pull_request">Merge pull request</string>
+    <string name="merge_squash">Squash and merge</string>
+    <string name="merge_commit">Create a merge commit</string>
+    <string name="merge_rebase">Rebase and merge</string>
+    <string name="merge_state_conflicts">This branch has conflicts that must be resolved.</string>
+    <string name="merge_state_blocked">Merging is blocked by branch protection or required reviews.</string>
+    <string name="merge_state_unstable">Some checks have not passed yet.</string>
+    <string name="merge_state_behind">The base branch has new commits; consider updating the branch.</string>
 </resources>
