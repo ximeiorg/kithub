@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kingzcheung.kithub.data.repository.NotificationRepository
-import com.kingzcheung.kithub.data.repository.ReleaseRepository
 import com.kingzcheung.kithub.domain.model.NotificationThread
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,8 +26,7 @@ data class NotificationsState(
 
 @HiltViewModel
 class NotificationsViewModel @Inject constructor(
-    private val notificationRepository: NotificationRepository,
-    private val releaseRepository: ReleaseRepository
+    private val notificationRepository: NotificationRepository
 ) : ViewModel() {
     
     private val _state = MutableStateFlow(NotificationsState())
@@ -42,13 +40,6 @@ class NotificationsViewModel @Inject constructor(
         _state.update { it.copy(actionError = null, actionSuccess = null) }
     }
 
-    /**
-     * Release 类通知的 subject.url 只带 API id，网页端需要 tag；
-     * 按 id 查一次拿 `html_url` 作为浏览器跳转地址，失败时返回 null（不跳转）。
-     */
-    suspend fun resolveReleaseWebUrl(owner: String, repo: String, releaseId: Long): String? =
-        runCatching { releaseRepository.getRelease(owner, repo, releaseId).htmlUrl }.getOrNull()
-    
     fun loadNotifications() {
         viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }

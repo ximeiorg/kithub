@@ -220,6 +220,7 @@
     <string name="collapse_body">收起</string>
     <string name="show_all_assets">顯示全部 %1$d 個附件</string>
     <string name="assets_format">附件 (%d)</string>
+    <string name="open_in_browser">在瀏覽器開啟</string>
     <string name="pre_release">預發布</string>
     <string name="binary_file">二進位檔案</string>
     <string name="bytes_format">%d 位元組</string>

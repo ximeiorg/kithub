@@ -1,5 +1,13 @@
 # DECISIONS
 
+## 2025 - Release 详情页（通知 app 内落地）
+
+- **动机**：真机唯一一条未读通知是 Release 类，点击只能查 html_url 开浏览器（网页 `/releases/{id}` 404 的兑底本来只为浏览器路径存在）。加单条 Release 详情页作为 app 内落地，浏览器降为顶栏逃生口。
+- **路由参数 releaseId 用 StringType + VM 里 `toLongOrNull`**：Nav 的 Long 类型参数麻烦，与 `workflow_runs` 的 workflowId 同款处理。
+- **复用优先**：Assets 行直接用 ReleasesListScreen 同包的 `AssetItem`（下载本来就走 browser_download_url）；正文折叠/展开、chip、相对时间全部沿用列表页现成模式与 string（assets_format/expand_body/pre_release/draft_label…），唯一新 string 是 `open_in_browser`（顶栏逃生口 contentDescription）。
+- **删旧接线**：NotificationsScreen 点击里的 Release 特例（scope.launch + resolveReleaseWebUrl + openUrl）与 VM 的 resolve 方法一并删除；`GitHubApi.getRelease`/`ReleaseRepository.getRelease` 保留给详情页 VM。Discussion 仍走 Web 分支开浏览器（无 app 内路由）。
+- **状态设计**：`ReleaseDetailState(owner, repo, release, loading, error)`；owner/repo 进 state 供 MarkwonText 重写相对图片 URL（与 PR 详情同款理由）。
+
 ## 2025 - 合并方式对话框空选项修复（Gson 默认值陷阱）
 
 - **现象**：真机合并对话框只剩标题 + Cancel，三个合并方式选项全隐（门控 `repoFlags?.allowXxxMerge != false` 本该在 null 时全显示）。

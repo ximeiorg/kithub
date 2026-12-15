@@ -326,6 +326,8 @@ object Strings {
     fun getShowAllAssets(context: Context, count: Int): String = context.getString(R.string.show_all_assets, count)
     
     fun getAssetsFormat(context: Context, count: Int): String = context.getString(R.string.assets_format, count)
+
+    fun getOpenInBrowser(context: Context): String = context.getString(R.string.open_in_browser)
     
     fun getPreRelease(context: Context): String = context.getString(R.string.pre_release)
     

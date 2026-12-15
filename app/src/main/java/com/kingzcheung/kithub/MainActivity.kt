@@ -209,7 +209,10 @@ fun KithubApp() {
                                         navController.navigate("pr/${destination.owner}/${destination.repo}/${destination.number}")
                                     is NotificationDestination.Web ->
                                         openUrl(context, destination.url)
-                                    // Release 在 NotificationsScreen 内解析 html_url 后直接开浏览器；
+                                    is NotificationDestination.Release ->
+                                        navController.navigate(
+                                            "release/${destination.owner}/${destination.repo}/${destination.releaseId}"
+                                        )
                                     // Unsupported（如 CheckSuite）无可用链接，不跳转
                                     else -> {}
                                 }
@@ -357,6 +360,19 @@ fun KithubApp() {
                         )
                     ) {
                         ReleasesListScreen(
+                            onNavigateBack = { navController.navigateUp() }
+                        )
+                    }
+
+                    composable(
+                        "release/{owner}/{repo}/{releaseId}",
+                        arguments = listOf(
+                            navArgument("owner") { type = NavType.StringType },
+                            navArgument("repo") { type = NavType.StringType },
+                            navArgument("releaseId") { type = NavType.StringType }
+                        )
+                    ) {
+                        ReleaseDetailScreen(
                             onNavigateBack = { navController.navigateUp() }
                         )
                     }

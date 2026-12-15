@@ -32,7 +32,6 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kingzcheung.kithub.presentation.viewmodel.NotificationsViewModel
 import com.kingzcheung.kithub.util.NotificationDestination
 import com.kingzcheung.kithub.util.notificationDestination
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +41,6 @@ fun NotificationsScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val strings = LocalStrings.current
     val density = LocalDensity.current
     val navBarBottom = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
@@ -118,20 +116,10 @@ fun NotificationsScreen(
                         onClick = {
                             val destination = notificationDestination(notification.subject)
                             if (destination !is NotificationDestination.Unsupported) {
-                                // 与官方 App 一致：打开 subject 的同时标记已读
+                                // 与官方 App 一致：打开 subject 的同时标记已读；
+                                // Release 走 app 内 release/{owner}/{repo}/{id} 路由
                                 viewModel.markAsRead(notification.id)
-                                if (destination is NotificationDestination.Release) {
-                                    // 网页端 /releases/{id} 会 404，先按 id 查 html_url
-                                    scope.launch {
-                                        viewModel.resolveReleaseWebUrl(
-                                            destination.owner,
-                                            destination.repo,
-                                            destination.releaseId
-                                        )?.let { openUrl(context, it) }
-                                    }
-                                } else {
-                                    onNavigateToSubject(notification)
-                                }
+                                onNavigateToSubject(notification)
                             }
                         },
                         onMarkAsRead = { viewModel.markAsRead(notification.id) },

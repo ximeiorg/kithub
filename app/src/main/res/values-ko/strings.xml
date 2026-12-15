@@ -220,6 +220,7 @@
     <string name="collapse_body">접기</string>
     <string name="show_all_assets">애셋 모두 보기 (%1$d개)</string>
     <string name="assets_format">애셋 (%d)</string>
+    <string name="open_in_browser">브라우저에서 열기</string>
     <string name="pre_release">프리 릴리스</string>
     <string name="binary_file">바이너리 파일</string>
     <string name="bytes_format">%d바이트</string>
