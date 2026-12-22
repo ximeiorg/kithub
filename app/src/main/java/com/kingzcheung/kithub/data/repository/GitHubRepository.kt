@@ -109,6 +109,10 @@ class IssueRepository @Inject constructor(
 ) {
     suspend fun getIssues(owner: String, repo: String, state: String = "open", page: Int = 1): List<Issue> =
         api.getIssues(owner, repo, state, page).map { it.toDomain() }
+
+    /** 当前用户参与的 issues（`GET /issues`，含 PR，调用方自行过滤）。 */
+    suspend fun getMyIssues(state: String = "all", page: Int = 1): List<Issue> =
+        api.getCurrentUserIssues(state = state, page = page).map { it.toDomain() }
     
     suspend fun getIssue(owner: String, repo: String, number: Int): Issue =
         api.getIssue(owner, repo, number).toDomain()

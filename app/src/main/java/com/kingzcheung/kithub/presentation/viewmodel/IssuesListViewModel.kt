@@ -38,6 +38,13 @@ class IssuesListViewModel @Inject constructor(
     private val owner: String = savedStateHandle.get<String>("owner") ?: ""
     private val repo: String = savedStateHandle.get<String>("repo") ?: ""
     
+    // owner/repo 为空表示首页入口：展示当前用户参与的 issues（GET /issues）
+    private val isMyIssues: Boolean = owner.isEmpty() || repo.isEmpty()
+
+    private suspend fun fetchIssues(page: Int): List<Issue> =
+        if (isMyIssues) issueRepository.getMyIssues(_state.value.stateFilter, page)
+        else issueRepository.getIssues(owner, repo, _state.value.stateFilter, page)
+
     private val _state = MutableStateFlow(IssuesListState())
     val state: StateFlow<IssuesListState> = _state.asStateFlow()
     
@@ -50,7 +57,7 @@ class IssuesListViewModel @Inject constructor(
             _state.update { it.copy(loading = true, page = 1) }
             try {
                 Log.d(TAG, "Loading repository issues for $owner/$repo with state=${_state.value.stateFilter}")
-                val issues = issueRepository.getIssues(owner, repo, _state.value.stateFilter, 1)
+                val issues = fetchIssues(1)
                 val filteredIssues = issues.filter { it.pullRequest == null }
                 Log.d(TAG, "Loaded ${filteredIssues.size} issues (excluding PRs)")
                 _state.update {
@@ -75,7 +82,7 @@ class IssuesListViewModel @Inject constructor(
             val nextPage = _state.value.page + 1
             _state.update { it.copy(loading = true) }
             try {
-                val issues = issueRepository.getIssues(owner, repo, _state.value.stateFilter, nextPage)
+                val issues = fetchIssues(nextPage)
                 val filteredIssues = issues.filter { it.pullRequest == null }
                 _state.update {
                     it.copy(
