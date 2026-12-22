@@ -114,11 +114,11 @@ fun NotificationsScreen(
                     NotificationCard(
                         notification = notification,
                         onClick = {
+                            // 与官方 App 一致：点击任何通知都先标记已读
+                            viewModel.markAsRead(notification.id)
                             val destination = notificationDestination(notification.subject)
+                            // Release 走 app 内 release/{owner}/{repo}/{id} 路由
                             if (destination !is NotificationDestination.Unsupported) {
-                                // 与官方 App 一致：打开 subject 的同时标记已读；
-                                // Release 走 app 内 release/{owner}/{repo}/{id} 路由
-                                viewModel.markAsRead(notification.id)
                                 onNavigateToSubject(notification)
                             }
                         },

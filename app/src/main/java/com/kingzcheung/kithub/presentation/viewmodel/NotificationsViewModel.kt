@@ -98,8 +98,14 @@ class NotificationsViewModel @Inject constructor(
                 notificationRepository.markThreadAsRead(threadId.toInt())
                 _state.update {
                     it.copy(
-                        notifications = it.notifications.map { n ->
-                            if (n.id == threadId) n.copy(unread = false) else n
+                        // 仅未读视图下，已读条目应从列表移除（与官方 App 一致）；
+                        // 显示全部时保留条目，仅取消未读标记
+                        notifications = if (it.showAll) {
+                            it.notifications.map { n ->
+                                if (n.id == threadId) n.copy(unread = false) else n
+                            }
+                        } else {
+                            it.notifications.filter { n -> n.id != threadId }
                         },
                         actionSuccess = "Marked as read"
                     )
