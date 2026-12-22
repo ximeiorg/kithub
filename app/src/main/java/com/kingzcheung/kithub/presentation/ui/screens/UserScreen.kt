@@ -1,7 +1,10 @@
 package com.kingzcheung.kithub.presentation.ui.screens
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -118,7 +121,9 @@ fun UserScreen(
                     
                     item {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             FilterChip(
@@ -209,7 +214,16 @@ fun UserScreen(
             },
             title = { Text(state.user?.login ?: strings.getProfile(context)) },
             actions = {
-                IconButton(onClick = { }) {
+                IconButton(onClick = {
+                    state.user?.let { user ->
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, user.login)
+                            putExtra(Intent.EXTRA_TEXT, user.htmlUrl)
+                        }
+                        context.startActivity(Intent.createChooser(shareIntent, strings.getShare(context)))
+                    }
+                }) {
                     Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
                 }
             }
