@@ -17,12 +17,19 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.json.JSONObject
 import java.util.WeakHashMap
+import kotlin.math.roundToInt
 
 /**
  * README 渲染（WebView + marked，排版按 GitHub 网页版）。
@@ -42,12 +49,21 @@ fun ReadmeWebView(
     modifier: Modifier = Modifier
 ) {
     val isDark = isSystemInDarkTheme()
+    // README 背景跟随主题页面底色，否则页面底部（contentPadding/使用留白处）会露出
+    // colorScheme.background，与白色 README 内容形成一条像"不透明导航条"的色带
+    val readmeBgHex = String.format(
+        "#%06X",
+        androidx.compose.material3.MaterialTheme.colorScheme.background.toArgb() and 0xFFFFFF
+    )
     val density = LocalDensity.current
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
     // 记录每个 WebView 实例上次加载的内容键，防止重组导致反复重载
     val loadKeys = remember { WeakHashMap<WebView, String>() }
     val webViewRef = remember { mutableStateOf<WebView?>(null) }
     // WebView 嵌在 LazyColumn 里没有固定高度，由页面内 ResizeObserver 回传内容高度
     var contentHeightDp by remember { mutableFloatStateOf(0f) }
+    // 列表把 README 滚出屏幕上沿的像素数；WebView 自身只保留一屏视口，按这个值平移 + 内部滚动
+    val scrollOffsetPx = remember { mutableFloatStateOf(0f) }
     val heightCallback = remember(density) {
         object {
             @JavascriptInterface
@@ -63,7 +79,27 @@ fun ReadmeWebView(
         }
     }
 
-    Box(modifier) {
+    val itemHeightDp = if (contentHeightDp > 0f) contentHeightDp else 200f
+    // 关键：WebView 高度不能等于整篇 README 的内容高度。
+    // 那样 Chromium 视口会变成上万像素高，tile 内存超限（tile memory limits exceeded），
+    // 滚动时大片内容随机不绘制 → 页面一直闪。视口限制在一屏内，其余靠平移 + scrollTo 同步。
+    val webViewHeightDp = itemHeightDp.coerceAtMost(screenHeightDp.value)
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(itemHeightDp.dp)
+            .clipToBounds()
+            .onGloballyPositioned { coords ->
+                val offset = (-coords.positionInRoot().y).coerceAtLeast(0f)
+                if (offset != scrollOffsetPx.floatValue) {
+                    scrollOffsetPx.floatValue = offset
+                    val wv = webViewRef.value ?: return@onGloballyPositioned
+                    val target = offset.roundToInt()
+                    if (wv.scrollY != target) wv.scrollTo(0, target)
+                }
+            }
+    ) {
         AndroidView(
             factory = { context ->
                 ReadmeGestureWebView(context).apply {
@@ -77,6 +113,9 @@ fun ReadmeWebView(
 
                         override fun onPageFinished(view: WebView?, url: String?) {
                             super.onPageFinished(view, url)
+                            // 重载后 WebView 内部滚动会被重置，按列表当前偏移补回去
+                            val target = scrollOffsetPx.floatValue.roundToInt()
+                            if (target > 0) view?.scrollTo(0, target)
                             view?.evaluateJavascript(
                                 "(function(){return Math.ceil(document.documentElement.scrollHeight)})()"
                             ) { result ->
@@ -104,10 +143,12 @@ fun ReadmeWebView(
                     overScrollMode = android.view.View.OVER_SCROLL_NEVER
 
                     webViewRef.value = this
+                    // 记录首次加载的 key，避免紧随其后的 update 再重载一次（白白闪一下）
+                    loadKeys[this] = "$owner/$repo/$branch#$isDark#${markdown.hashCode()}"
                     // base URL 用 blob 路径，让 README 里的相对链接（如 LICENSE、README.zh-CN.md）解析到正确页面
                     loadDataWithBaseURL(
                         "https://github.com/$owner/$repo/blob/$branch/",
-                        generateReadmeHtml(markdown, isDark, owner, repo, branch),
+                        generateReadmeHtml(markdown, isDark, owner, repo, branch, readmeBgHex),
                         "text/html", "UTF-8", null
                     )
                 }
@@ -120,14 +161,15 @@ fun ReadmeWebView(
                     loadKeys[webView] = loadKey
                     webView.loadDataWithBaseURL(
                         "https://github.com/$owner/$repo/blob/$branch/",
-                        generateReadmeHtml(markdown, isDark, owner, repo, branch),
+                        generateReadmeHtml(markdown, isDark, owner, repo, branch, readmeBgHex),
                         "text/html", "UTF-8", null
                     )
                 }
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (contentHeightDp > 0f) contentHeightDp.dp else 200.dp)
+                .height(webViewHeightDp.dp)
+                .graphicsLayer { translationY = scrollOffsetPx.floatValue }
         )
 
         // 点按层：只在「按下→抬起且没被拖走」时命中链接。
@@ -142,8 +184,10 @@ fun ReadmeWebView(
                         if (up != null &&
                             (up.position - down.position).getDistance() <= viewConfiguration.touchSlop
                         ) {
+                            // 点按层坐标是整条 item 的坐标，WebView 在 item 内下移了 scrollOffsetPx，
+                            // 换算回 WebView 自身视口坐标，elementFromPoint 才能命中
                             (webViewRef.value as? ReadmeGestureWebView)
-                                ?.openLinkAt(down.position.x, down.position.y)
+                                ?.openLinkAt(down.position.x, down.position.y - scrollOffsetPx.floatValue)
                         }
                     }
                 }
@@ -194,13 +238,20 @@ private class ReadmeGestureWebView(context: Context) : WebView(context) {
     }
 }
 
-fun generateReadmeHtml(markdown: String, isDark: Boolean, owner: String, repo: String, branch: String): String {
+fun generateReadmeHtml(
+    markdown: String,
+    isDark: Boolean,
+    owner: String,
+    repo: String,
+    branch: String,
+    backgroundColor: String = if (isDark) "#0d1117" else "#ffffff"
+): String {
     val colors = if (isDark) {
         listOf("#0d1117", "#e6edf3", "#30363d", "#161b22", "#4493f8", "#8b949e", "github-dark")
     } else {
         listOf("#ffffff", "#1f2328", "#d0d7de", "#f6f8fa", "#0969da", "#59636e", "github")
     }
-    val bgColor = colors[0]
+    val bgColor = backgroundColor
     val textColor = colors[1]
     val borderColor = colors[2]
     val codeBgColor = colors[3]
