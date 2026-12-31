@@ -295,4 +295,12 @@
     <string name="merge_state_blocked">Merging is blocked by branch protection or required reviews.</string>
     <string name="merge_state_unstable">Some checks have not passed yet.</string>
     <string name="merge_state_behind">The base branch has new commits; consider updating the branch.</string>
+    <string name="edit">Edit</string>
+    <string name="save">Save</string>
+    <string name="commit_message">Commit message</string>
+    <string name="commit_message_default">Update %1$s</string>
+    <string name="commit_changes">Commit changes</string>
+    <string name="saving_file">Saving…</string>
+    <string name="cancel_editing">Cancel editing</string>
+    <string name="discard_changes">Discard changes</string>
 </resources>

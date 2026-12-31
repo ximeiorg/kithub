@@ -463,4 +463,20 @@ object Strings {
         ThemeColor.ORANGE -> context.getString(R.string.theme_color_orange)
         ThemeColor.PINK -> context.getString(R.string.theme_color_pink)
     }
+    
+    fun getEdit(context: Context): String = context.getString(R.string.edit)
+    
+    fun getSave(context: Context): String = context.getString(R.string.save)
+    
+    fun getCommitMessage(context: Context): String = context.getString(R.string.commit_message)
+    
+    fun getCommitMessageDefault(context: Context): String = context.getString(R.string.commit_message_default)
+    
+    fun getCommitChanges(context: Context): String = context.getString(R.string.commit_changes)
+    
+    fun getSavingFile(context: Context): String = context.getString(R.string.saving_file)
+    
+    fun getCancelEditing(context: Context): String = context.getString(R.string.cancel_editing)
+    
+    fun getDiscardChanges(context: Context): String = context.getString(R.string.discard_changes)
 }
