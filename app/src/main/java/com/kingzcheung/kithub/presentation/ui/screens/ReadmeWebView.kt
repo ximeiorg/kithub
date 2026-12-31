@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -48,6 +49,12 @@ fun ReadmeWebView(
     modifier: Modifier = Modifier
 ) {
     val isDark = isSystemInDarkTheme()
+    // README 背景跟随主题页面底色，否则页面底部（contentPadding/使用留白处）会露出
+    // colorScheme.background，与白色 README 内容形成一条像"不透明导航条"的色带
+    val readmeBgHex = String.format(
+        "#%06X",
+        androidx.compose.material3.MaterialTheme.colorScheme.background.toArgb() and 0xFFFFFF
+    )
     val density = LocalDensity.current
     val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
     // 记录每个 WebView 实例上次加载的内容键，防止重组导致反复重载
@@ -141,7 +148,7 @@ fun ReadmeWebView(
                     // base URL 用 blob 路径，让 README 里的相对链接（如 LICENSE、README.zh-CN.md）解析到正确页面
                     loadDataWithBaseURL(
                         "https://github.com/$owner/$repo/blob/$branch/",
-                        generateReadmeHtml(markdown, isDark, owner, repo, branch),
+                        generateReadmeHtml(markdown, isDark, owner, repo, branch, readmeBgHex),
                         "text/html", "UTF-8", null
                     )
                 }
@@ -154,7 +161,7 @@ fun ReadmeWebView(
                     loadKeys[webView] = loadKey
                     webView.loadDataWithBaseURL(
                         "https://github.com/$owner/$repo/blob/$branch/",
-                        generateReadmeHtml(markdown, isDark, owner, repo, branch),
+                        generateReadmeHtml(markdown, isDark, owner, repo, branch, readmeBgHex),
                         "text/html", "UTF-8", null
                     )
                 }
@@ -231,13 +238,20 @@ private class ReadmeGestureWebView(context: Context) : WebView(context) {
     }
 }
 
-fun generateReadmeHtml(markdown: String, isDark: Boolean, owner: String, repo: String, branch: String): String {
+fun generateReadmeHtml(
+    markdown: String,
+    isDark: Boolean,
+    owner: String,
+    repo: String,
+    branch: String,
+    backgroundColor: String = if (isDark) "#0d1117" else "#ffffff"
+): String {
     val colors = if (isDark) {
         listOf("#0d1117", "#e6edf3", "#30363d", "#161b22", "#4493f8", "#8b949e", "github-dark")
     } else {
         listOf("#ffffff", "#1f2328", "#d0d7de", "#f6f8fa", "#0969da", "#59636e", "github")
     }
-    val bgColor = colors[0]
+    val bgColor = backgroundColor
     val textColor = colors[1]
     val borderColor = colors[2]
     val codeBgColor = colors[3]
