@@ -31,6 +31,26 @@ data class ContentDto(
     )
 }
 
+/** PUT /repos/{owner}/{repo}/contents/{path} 请求体 */
+data class UpdateContentRequest(
+    val message: String,
+    val content: String,
+    val sha: String,
+    val branch: String? = null
+)
+
+/** PUT /repos/{owner}/{repo}/contents/{path} 响应 */
+data class UpdateContentResponseDto(
+    val content: ContentDto? = null,
+    val commit: CommitResponseDto? = null
+)
+
+data class CommitResponseDto(
+    val sha: String,
+    val htmlUrl: String? = null,
+    @SerializedName("html_url") val htmlUrlSerializedName: String? = null
+)
+
 data class BranchDto(
     val name: String,
     val commit: BranchCommitDto,

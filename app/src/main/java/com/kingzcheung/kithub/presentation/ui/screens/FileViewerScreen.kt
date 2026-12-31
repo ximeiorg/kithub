@@ -3,6 +3,7 @@ package com.kingzcheung.kithub.presentation.ui.screens
 import android.content.Intent
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,7 +19,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kingzcheung.kithub.LocalStrings
@@ -44,9 +47,30 @@ fun FileViewerScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        if (state.loading) {
+        if (state.loading && state.content == null) {
+            // 首次加载：内容区转圈 + 提示
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = strings.getLoading(context),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        } else if (state.loading && state.content != null) {
+            // 保存中/重新加载：内容保留，顶部转圈
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -55,7 +79,7 @@ fun FileViewerScreen(
             val content = state.content!!
             val fileName = content.name.lowercase()
             val isBinary = isBinaryFile(fileName)
-            
+
             if (isBinary) {
                 Box(
                     modifier = Modifier
@@ -105,7 +129,13 @@ fun FileViewerScreen(
             backdrop = null,
             materialFraction = 0f,
             navigationIcon = {
-                IconButton(onClick = onNavigateBack) {
+                IconButton(onClick = {
+                    if (state.editing) {
+                        viewModel.exitEditing()
+                    } else {
+                        onNavigateBack()
+                    }
+                }) {
                     Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getBack(context))
                 }
             },
@@ -116,19 +146,46 @@ fun FileViewerScreen(
                 )
             },
             actions = {
-                IconButton(onClick = {
-                    state.content?.htmlUrl?.let { url ->
-                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, state.content?.name ?: strings.getUnknown(context))
-                            putExtra(Intent.EXTRA_TEXT, url)
-                        }
-                        context.startActivity(Intent.createChooser(shareIntent, strings.getShare(context)))
+                if (state.editing) {
+                    // 编辑模式：取消按钮
+                    IconButton(onClick = { viewModel.exitEditing() }) {
+                        Icon(Icons.Default.Close, contentDescription = strings.getCancelEditing(context))
                     }
-                }) {
-                    Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
+                } else if (!isBinaryFile(state.content?.name?.lowercase() ?: "")) {
+                    // 查看模式：编辑按钮（仅文本文件）
+                    IconButton(onClick = { viewModel.enterEditing() }) {
+                        Icon(Icons.Default.Edit, contentDescription = strings.getEdit(context))
+                    }
+                }
+                if (!state.editing) {
+                    IconButton(onClick = {
+                        state.content?.htmlUrl?.let { url ->
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, state.content?.name ?: strings.getUnknown(context))
+                                putExtra(Intent.EXTRA_TEXT, url)
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, strings.getShare(context)))
+                        }
+                    }) {
+                        Icon(Icons.Default.Share, contentDescription = strings.getShare(context))
+                    }
                 }
             }
+        )
+    }
+
+    // 编辑模式：底部滑出编辑器面板（全尺寸遮罩 + 文本框 + commit message + 保存按钮）
+    if (state.editing && state.fileContent != null) {
+        FileEditorDialog(
+            fileName = state.content?.name ?: "",
+            initialContent = state.fileContent!!,
+            loading = state.loading,
+            saveError = state.saveError,
+            strings = strings,
+            context = context,
+            onDismiss = { viewModel.exitEditing() },
+            onSave = { content, message -> viewModel.saveContent(content, message) }
         )
     }
 }
@@ -540,5 +597,160 @@ fun getLanguageFromFileName(fileName: String): String {
         name.endsWith(".dockerfile") -> "dockerfile"
         name.endsWith(".gitignore") -> "gitignore"
         else -> "plaintext"
+    }
+}
+/** 编辑器对话框：全屏遮罩 + 文本编辑区 + commit message + 保存按钮 */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun FileEditorDialog(
+    fileName: String,
+    initialContent: String,
+    loading: Boolean,
+    saveError: String?,
+    strings: com.kingzcheung.kithub.util.Strings,
+    context: android.content.Context,
+    onDismiss: () -> Unit,
+    onSave: (content: String, message: String) -> Unit
+) {
+    var content by remember { mutableStateOf(initialContent) }
+    var commitMessage by remember {
+        mutableStateOf(strings.getCommitMessageDefault(context).format(fileName))
+    }
+    var showDiscardDialog by remember { mutableStateOf(false) }
+
+    // 保存时内容未变也不阻止（sha 已变，API 允许），但 commitMessage 不能为空
+    val canSave = commitMessage.isNotBlank() && !loading
+
+    // 返回键 / 外部关闭
+    BackHandler(enabled = !showDiscardDialog) {
+        if (content != initialContent) {
+            showDiscardDialog = true
+        } else {
+            onDismiss()
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
+            .safeDrawingPadding()
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // 顶栏
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                tonalElevation = 2.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = {
+                        if (content != initialContent) {
+                            showDiscardDialog = true
+                        } else {
+                            onDismiss()
+                        }
+                    }) {
+                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = strings.getCancelEditing(context))
+                    }
+                    Text(
+                        text = fileName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(
+                        onClick = { onSave(content, commitMessage) },
+                        enabled = canSave,
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+                    ) {
+                        if (loading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        } else {
+                            Text(strings.getSave(context))
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                }
+            }
+
+            // commit message 输入
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceContainerLow
+            ) {
+                OutlinedTextField(
+                    value = commitMessage,
+                    onValueChange = { commitMessage = it },
+                    label = { Text(strings.getCommitMessage(context)) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+
+            // 错误提示
+            if (saveError != null) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.errorContainer
+                ) {
+                    Text(
+                        text = saveError,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
+                }
+            }
+
+            // 代码编辑器（等宽字体 + 行号风格）
+            OutlinedTextField(
+                value = content,
+                onValueChange = { content = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp
+                ),
+                enabled = !loading
+            )
+        }
+    }
+
+    // 放弃更改确认
+    if (showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            title = { Text(strings.getDiscardChanges(context)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDiscardDialog = false
+                    onDismiss()
+                }) {
+                    Text(strings.getDiscardChanges(context))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDiscardDialog = false }) {
+                    Text(strings.getCancel(context))
+                }
+            }
+        )
     }
 }

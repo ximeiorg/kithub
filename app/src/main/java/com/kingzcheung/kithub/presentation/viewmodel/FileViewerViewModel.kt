@@ -13,14 +13,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
+import java.util.Base64
+import javax.inject.Inject
 
 data class FileViewerState(
     val content: Content? = null,
     val fileContent: String? = null,
-    val loading: Boolean = true
+    val loading: Boolean = true,
+    val editing: Boolean = false,
+    val saveError: String? = null
 )
 
 @HiltViewModel
@@ -65,6 +68,52 @@ class FileViewerViewModel @Inject constructor(
                 Log.e(TAG, "Error loading file: ${e.message}", e)
                 _state.update { it.copy(loading = false) }
                 errorNotifier.showError(e.message ?: "Unknown error") { loadFile() }
+            }
+        }
+    }
+    
+    fun enterEditing() {
+        _state.update { it.copy(editing = true, saveError = null) }
+    }
+    
+    fun exitEditing() {
+        _state.update { it.copy(editing = false, saveError = null) }
+    }
+    
+    fun saveContent(newContent: String, commitMessage: String) {
+        val file = _state.value.content ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(loading = true, saveError = null) }
+            try {
+                val encodedContent = Base64.getEncoder().encodeToString(newContent.toByteArray(Charsets.UTF_8))
+                val updatedFile = repositoryRepository.updateFileContent(
+                    owner = owner,
+                    repo = repo,
+                    path = path,
+                    message = commitMessage,
+                    content = encodedContent,
+                    sha = file.sha,
+                    branch = branch
+                )
+                // PUT contents 响应可能不带 content 字段；没有就重新拉一次文件（顺带刷新 sha）
+                val decodedContent = updatedFile.content?.let { decodeBase64(it) }
+                if (decodedContent == null) {
+                    loadFile()
+                } else {
+                    _state.update {
+                        it.copy(
+                            content = updatedFile,
+                            fileContent = decodedContent,
+                            loading = false,
+                            editing = false,
+                            saveError = null
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error saving file: ${e.message}", e)
+                _state.update { it.copy(loading = false, saveError = e.message ?: "Unknown error") }
+                errorNotifier.showError(e.message ?: "Unknown error") { saveContent(newContent, commitMessage) }
             }
         }
     }

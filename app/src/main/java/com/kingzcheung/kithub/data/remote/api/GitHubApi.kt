@@ -56,6 +56,14 @@ interface GitHubApi {
         @Query("ref") ref: String? = null
     ): ContentDto
     
+    @PUT("repos/{owner}/{repo}/contents/{path}")
+    suspend fun updateFileContent(
+        @Path("owner") owner: String,
+        @Path("repo") repo: String,
+        @Path("path") path: String,
+        @Body body: UpdateContentRequest
+    ): UpdateContentResponseDto
+    
     @GET("repos/{owner}/{repo}/readme")
     suspend fun getReadme(
         @Path("owner") owner: String,

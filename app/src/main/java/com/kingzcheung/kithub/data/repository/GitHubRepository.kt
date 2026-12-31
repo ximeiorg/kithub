@@ -4,6 +4,7 @@ import com.kingzcheung.kithub.data.remote.api.GitHubApi
 import com.kingzcheung.kithub.data.remote.api.SearchResult
 import com.kingzcheung.kithub.data.remote.dto.MarkReadRequest
 import com.kingzcheung.kithub.data.remote.dto.MergePullRequestRequest
+import com.kingzcheung.kithub.data.remote.dto.UpdateContentRequest
 import com.kingzcheung.kithub.domain.model.*
 import retrofit2.HttpException
 import retrofit2.Response
@@ -73,6 +74,19 @@ class RepositoryRepository @Inject constructor(
     
     suspend fun getFileContent(owner: String, repo: String, path: String, ref: String? = null): Content =
         api.getFileContent(owner, repo, path, ref).toDomain()
+    
+    suspend fun updateFileContent(
+        owner: String,
+        repo: String,
+        path: String,
+        message: String,
+        content: String,
+        sha: String,
+        branch: String? = null
+    ): Content =
+        api.updateFileContent(owner, repo, path, UpdateContentRequest(message, content, sha, branch))
+            .content?.toDomain()
+            ?: throw IllegalStateException("Update content returned no content")
     
     suspend fun getReadme(owner: String, repo: String, ref: String? = null): Content =
         api.getReadme(owner, repo, ref).toDomain()

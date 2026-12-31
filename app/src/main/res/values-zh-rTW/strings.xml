@@ -295,4 +295,12 @@
     <string name="merge_state_blocked">合併被分支保護或必要的評審攔截。</string>
     <string name="merge_state_unstable">部分檢查尚未通過。</string>
     <string name="merge_state_behind">基礎分支有新提交，建議更新分支。</string>
+    <string name="edit">編輯</string>
+    <string name="save">儲存</string>
+    <string name="commit_message">提交訊息</string>
+    <string name="commit_message_default">更新 %1$s</string>
+    <string name="commit_changes">提交變更</string>
+    <string name="saving_file">儲存中…</string>
+    <string name="cancel_editing">取消編輯</string>
+    <string name="discard_changes">放棄變更</string>
 </resources>
